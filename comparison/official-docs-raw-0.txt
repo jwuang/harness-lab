@@ -1,0 +1,836 @@
+# Custom instructions with AGENTS.md | ChatGPT Learn
+URL: https://developers.openai.com/codex/guides/agents-md
+
+# Custom instructions with AGENTS.md
+
+Codex reads `AGENTS.md` files before doing any work. By layering global guidance with project-specific overrides, you can start each task with consistent expectations, no matter which repository you open.
+
+## How Codex discovers guidance
+
+Codex builds an instruction chain when it starts (once per run; in the TUI this usually means once per launched session). Discovery follows this precedence order:
+
+1. Global scope: In your Codex home directory (defaults to `~/.codex`, unless you set `CODEX_HOME`), Codex reads `AGENTS.override.md` if it exists. Otherwise, Codex reads `AGENTS.md`. Codex uses only the first non-empty file at this level.
+2. Project scope: Starting at the project root (typically the Git root), Codex walks down to your current working directory. If Codex cannot find a project root, it only checks the current directory. In each directory along the path, it checks for `AGENTS.override.md`, then `AGENTS.md`, then any fallback names in `project_doc_fallback_filenames`. Codex includes at most one file per directory.
+3. Merge order: Codex concatenates files from the root down, joining them with blank lines. Files closer to your current directory override earlier guidance because they appear later in the combined prompt.
+
+Codex skips empty files and stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default). For details on these knobs, see Project instructions discovery. Raise the limit or split instructions across nested directories when you hit the cap.
+
+## Create global guidance
+
+Create persistent defaults in your Codex home directory so every repository inherits your working agreements.
+
+1. Ensure the directory exists:
+
+```bash
+mkdir -p ~/.codex
+
+```
+
+1. Create `~/.codex/AGENTS.md` with reusable preferences:
+
+```md
+# ~/.codex/AGENTS.md
+
+## Working agreements
+
+- Always run `npm test` after modifying JavaScript files.
+- Prefer `pnpm` when installing dependencies.
+- Ask for confirmation before adding new production dependencies.
+
+```
+
+1. Run Codex anywhere to confirm it loads the file:
+
+```bash
+codex --ask-for-approval never "Summarize the current instructions."
+
+```
+
+Expected: Codex quotes the items from `~/.codex/AGENTS.md` before proposing work.
+
+Use `~/.codex/AGENTS.override.md` when you need a temporary global override without deleting the base file. Remove the override to restore the shared guidance.
+
+## Layer project instructions
+
+Repository-level files keep Codex aware of project norms while still inheriting your global defaults.
+
+1. In your repository root, add an `AGENTS.md` that covers basic setup:
+
+```md
+# AGENTS.md
+
+## Repository expectations
+
+- Run `npm run lint` before opening a pull request.
+- Document public utilities in `docs/` when you change behavior.
+
+```
+
+1. Add overrides in nested directories when specific teams need different rules. For example, inside `services/payments/` create `AGENTS.override.md`:
+
+```md
+# services/payments/AGENTS.override.md
+
+## Payments service rules
+
+- Use `make test-payments` instead of `npm test`.
+- Never rotate API keys without notifying the security channel.
+
+```
+
+1. Start Codex from the payments directory:
+
+```bash
+codex --cd services/payments --ask-for-approval never "List the instruction sources you loaded."
+
+```
+
+Expected: Codex reports the global file first, the repository root `AGENTS.md` second, and the payments override last.
+
+Codex stops searching once it reaches your current directory, so place overrides as close to specialized work as possible.
+
+Here is a sample repository after you add a global file and a payments-specific override:
+
+## Add code review rules
+
+For Codex code review in GitHub,
+add a `## Code Review Rules` section to the `AGENTS.md` closest to the code the
+rules govern. Put repository-wide checks at the root and service-specific
+checks in a nested file.
+
+```md
+## Code Review Rules
+
+### Experiment cohorts
+
+- Do not filter treatment comparisons on post-exposure behavior, including conversion or retention.
+  Safe path: build cohorts from assignment or exposure; report conversion as an outcome.
+
+```
+
+Keep rules concise, explain the behavior to flag and any safe path or
+exception, and reserve formatting and lint checks for CI. See Customize what
+Codex reviews for
+setup and rule-writing guidance.
+
+## Customize fallback filenames
+
+If your repository already uses a different filename (for example `TEAM_GUIDE.md`), add it to the fallback list so Codex treats it like an instructions file.
+
+1. Edit your Codex configuration:
+
+```toml
+# ~/.codex/config.toml
+project_doc_fallback_filenames = ["TEAM_GUIDE.md", ".agents.md"]
+project_doc_max_bytes = 65536
+
+```
+
+1. Restart Codex or run a new command so the updated configuration loads.
+
+Now Codex checks each directory in this order: `AGENTS.override.md`, `AGENTS.md`, `TEAM_GUIDE.md`, `.agents.md`. Filenames not on this list are ignored for instruction discovery. The larger byte limit allows more combined guidance before truncation.
+
+With the fallback list in place, Codex treats the alternate files as instructions:
+
+Set the `CODEX_HOME` environment variable when you want a different profile, such as a project-specific automation user:
+
+```bash
+CODEX_HOME=$(pwd)/.codex codex exec "List active instruction sources"
+
+```
+
+Expected: The output lists files relative to the custom `.codex` directory.
+
+## Verify your setup
+
+- Run `codex --ask-for-approval never "Summarize the current instructions."` from a repository root. Codex should echo guidance from global and project files in precedence order.
+- Use `codex --cd subdir --ask-for-approval never "Show which instruction files are active."` to confirm nested overrides replace broader rules.
+- To audit which instruction files Codex loaded, opt into a plaintext TUI log with `codex -c log_dir=./.codex-log` and check `./.codex-log/codex-tui.log`, or inspect the most recent `session-*.jsonl` file if you enabled session logging.
+- If instructions look stale, restart Codex in the target directory. Codex rebuilds the instruction chain on every run (and at the start of each TUI session), so there is no cache to clear manually.
+
+## Troubleshoot discovery issues
+
+- Nothing loads: Verify you are in the intended repository and that `codex status` reports the workspace root you expect. Ensure instruction files contain content; Codex ignores empty files.
+- Wrong guidance appears: Look for an `AGENTS.override.md` higher in the directory tree or under your Codex home. Rename or remove the override to fall back to the regular file.
+- Codex ignores fallback names: Confirm you listed the names in `project_doc_fallback_filenames` without typos, then restart Codex so the updated configuration takes effect.
+- Instructions truncated: Raise `project_doc_max_bytes` or split large files across nested directories to keep critical guidance intact.
+- Profile confusion: Run `echo $CODEX_HOME` before launching Codex. A non-default value points Codex at a different home directory than the one you edited.
+
+## Next steps
+
+- Visit the official AGENTS.md website for more information.
+- Review Prompting Codex for conversational patterns that pair well with persistent guidance.
+
+# Codex Security | ChatGPT Learn
+URL: https://developers.openai.com/codex/security
+
+# Codex Security
+
+For a prescriptive first local scan, start with the Codex Security plugin
+quickstart.
+
+### Explore plugin use cases
+
+- Run a security scan for a repository or one scoped folder.
+- Run a deep security scan when you need a more comprehensive scan and can wait longer for it to finish.
+- Review code changes before you merge a pull request or branch.
+- Triage a backlog when you have existing security findings to review.
+- Fix and verify findings with bounded patches for approved findings.
+- Export or track findings as portable artifacts or approval-gated tracking destinations.
+- Write vulnerability reports from supplied findings, disclosure notes, source, and PoCs.
+- Propose security hardening from scan results or other security evidence.
+- See what's new in the Codex Security plugin.
+
+The plugin runs in your Codex chat. Codex Security cloud scans connected
+GitHub repositories through Codex cloud. For Codex sandboxing, approvals,
+network controls, and admin settings, see Agent approvals &
+security.
+
+## Codex Security cloud
+
+Codex Security cloud is currently in research preview. It scans connected
+GitHub repositories for likely security issues.
+
+It helps teams:
+
+1. Find likely vulnerabilities by using a repo-specific threat model and real code context.
+2. Reduce noise by validating findings before you review them.
+3. Move findings toward fixes with ranked results, evidence, and suggested patch options.
+
+## How Codex Security cloud works
+
+Codex Security scans connected repositories commit by commit.
+It builds scan context from your repo, checks likely vulnerabilities against that context, and validates high-signal issues in an isolated environment before surfacing them.
+
+You get a workflow focused on:
+
+- repo-specific context instead of generic signatures
+- validation evidence that helps reduce false positives
+- suggested fixes you can review in GitHub
+
+## Codex Security cloud access and prerequisites
+
+Codex Security cloud works with connected GitHub repositories through Codex
+cloud. If a repository isn't visible, confirm the repository is available in your
+Codex cloud workspace or contact your OpenAI account team.
+
+## Related docs
+
+- Codex Security plugin quickstart walks through installation and a first local scan.
+- Codex Security cloud setup details setup, scanning, and findings review.
+- Improving the threat model explains how to tune scope, attack surface, and criticality assumptions.
+- Codex Security cloud FAQ covers common cloud product questions.
+
+# Windows sandbox | ChatGPT Learn
+URL: https://developers.openai.com/codex/windows
+
+# Windows sandbox
+
+Use Codex on Windows with the native ChatGPT desktop app, the
+CLI, or the IDE extension.
+
+The ChatGPT desktop app on Windows supports core workflows such as parallel chats,
+worktrees, scheduled tasks, Git functionality, the built-in browser, file previews,
+plugins, and skills.
+
+The app can run natively in PowerShell with a Windows sandbox instead of
+requiring WSL or a virtual machine. This keeps Codex in Windows-native
+workflows while enforcing bounded filesystem and network permissions.
+
+The native Windows sandbox has two modes:
+
+- natively on Windows with the stronger `elevated` sandbox,
+- natively on Windows with the fallback `unelevated` sandbox.
+
+## Configure the Windows sandbox
+
+When you run Codex natively on Windows, agent mode uses a Windows sandbox to
+block filesystem writes outside the working folder and prevent network access
+without your explicit approval.
+
+Native Windows sandbox support includes two modes that you can configure in
+`config.toml`:
+
+```toml
+[windows]
+sandbox = "elevated" # or "unelevated"
+
+```
+
+`elevated` is the preferred native Windows sandbox. It uses dedicated
+lower-privilege sandbox users, filesystem permission boundaries, firewall
+rules, and local policy changes needed for commands that run in the sandbox.
+
+`unelevated` is the fallback native Windows sandbox. It runs commands with a
+restricted Windows token derived from your current user, applies ACL-based
+filesystem boundaries, and uses environment-level offline controls instead of
+the dedicated offline-user firewall rule. It's weaker than `elevated`, but it
+is still useful when administrator-approved setup is blocked by local or
+enterprise policy.
+
+If both modes are available, use `elevated`. If the default native sandbox
+doesn't work in your environment, use `unelevated` as a fallback while you
+troubleshoot the setup.
+
+Enterprise administrators can constrain which native sandbox implementations
+Codex can use through `requirements.toml`:
+
+```toml
+[windows]
+allowed_sandbox_implementations = ["elevated"]
+
+```
+
+This example requires the `elevated` sandbox and prevents users from falling
+back to `unelevated`. To permit either implementation, include both values;
+Codex prefers `elevated` when no mode is selected. See the
+`requirements.toml` reference for
+the supported values.
+
+By default, both sandbox modes also use a private desktop for stronger UI
+isolation. Set `windows.sandbox_private_desktop = false` only if you need the
+older `Winsta0\\Default` behavior for compatibility.
+
+### Sandbox permissions
+
+Running Codex in full access mode means Codex is not limited to your project
+directory and might perform unintentional destructive actions that can lead to
+data loss. For safer automation, keep sandbox boundaries in place and use
+rules for specific exceptions, or set your
+approval policy to
+never to have
+Codex attempt to solve problems without asking for escalated permissions,
+based on your approval and security setup.
+
+### Windows version matrix
+
+| Windows version | Support level | Notes |
+| --- | --- | --- |
+| Windows 11 | Recommended | Best baseline for Codex on Windows. Use this if you are standardizing an enterprise deployment. |
+| Recent, fully updated Windows 10 | Best effort | Can work, but is less reliable than Windows 11. For Windows 10, Codex depends on modern console support, including ConPTY. In practice, Windows 10 version 1809 or newer is required. |
+| Older Windows 10 builds | Not recommended | More likely to miss required console components such as ConPTY and more likely to fail in enterprise setups. |
+
+Additional environment assumptions:
+
+- `winget` should be available. If it's missing, update Windows or install
+the Windows Package Manager before setting up Codex.
+- The recommended native sandbox depends on administrator-approved setup.
+- Some enterprise-managed devices block the required setup steps even when the
+OS version itself is acceptable.
+
+### Grant sandbox read access
+
+When a command fails because the Windows sandbox can't read a directory, use:
+
+```text
+/sandbox-add-read-dir C:\absolute\directory\path
+
+```
+
+The path must be an existing absolute directory. After the command succeeds, later commands that run in the sandbox can read that directory during the current session.
+
+Use the native Windows sandbox by default. Choose WSL
+when you need Linux-native tooling, your workflow already lives in WSL2, or
+neither native Windows sandbox mode meets your needs.
+
+## Troubleshooting and FAQ
+
+If you are troubleshooting a managed Windows machine, start with the native
+sandbox mode, Windows version, and any policy error shown by Codex. Most native
+Windows support issues come from sandbox setup, logon rights, or filesystem
+permissions rather than from the editor itself.
+
+My native sandbox setup failed
+
+If Codex cannot complete the `elevated` sandbox setup, the most common causes
+are:
+
+- the Windows UAC or administrator prompt was declined,
+- the machine does not allow local user or group creation,
+- the machine does not allow firewall rule changes,
+- the machine blocks the logon rights needed by the sandbox users,
+- or another enterprise policy blocks part of the setup flow.
+
+What to try:
+
+1. Try the `elevated` sandbox setup again and approve the administrator prompt
+if your environment allows it.
+2. If your company laptop blocks this, ask your IT team whether the machine
+allows administrator-approved setup for local user/group creation, firewall
+configuration, and the required sandbox-user logon rights.
+3. If the default setup still fails, use the `unelevated` sandbox so you can
+continue working while the issue is investigated.
+
+Codex switched me to the unelevated sandbox
+
+This means Codex could not finish the stronger `elevated` sandbox setup on your
+machine.
+
+- Codex can still run in a sandboxed mode.
+- It still applies ACL-based filesystem boundaries, but it does not use the
+separate sandbox-user boundary from `elevated` and has weaker network
+isolation.
+- This is a useful fallback, but not the preferred long-term enterprise
+configuration.
+
+If you are on a managed enterprise laptop, the best long-term fix is usually to
+get the `elevated` sandbox working with help from your IT team.
+
+I see Windows error 1385
+
+If sandboxed commands fail with error `1385`, Windows is denying the logon type
+the sandbox user needs in order to start the command.
+
+In practice, this usually means Codex created the sandbox users successfully,
+but Windows policy is still preventing those users from launching sandboxed
+commands.
+
+What to do:
+
+1. Ask your IT team whether the device policy grants the required logon rights
+to the Codex-created sandbox users.
+2. Compare group policy or OU differences if the issue affects only some
+machines or teams.
+3. If you need to keep working immediately, use the `unelevated` sandbox while
+the policy issue is investigated.
+4. Send `CODEX_HOME/.sandbox/sandbox.log` along with your Windows version and a
+short description of the failure.
+
+Codex warns that some folders are writable by Everyone
+
+Codex may warn that some folders are writable by `Everyone`.
+
+If you see this warning, Windows permissions on those folders are too broad for
+the sandbox to fully protect them.
+
+What to do:
+
+1. Review the folders Codex lists in the warning.
+2. Remove `Everyone` write access from those folders if that is appropriate in
+your environment.
+3. Restart Codex or re-run the sandbox setup after those permissions are
+corrected.
+
+If you are not sure how to change those permissions, ask your IT team for help.
+
+Sandboxed commands cannot reach the network
+
+Some Codex chats are intentionally run without outbound network access,
+depending on the permissions mode in use.
+
+If a task fails because it cannot reach the network:
+
+1. Check whether the task was supposed to run with network disabled.
+2. If you expected network access, restart Codex and try again.
+3. If the issue keeps happening, collect the sandbox log so the team can check
+whether the machine is in a partial or broken sandbox state.
+
+Sandboxing worked before and then stopped
+
+This can happen after:
+
+- moving a repo or workspace,
+- changing machine permissions,
+- changing Windows policies,
+- or other system configuration changes.
+
+What to try:
+
+1. Restart Codex.
+2. Try the `elevated` sandbox setup again.
+3. If that does not fix it, use the `unelevated` sandbox as a temporary
+fallback.
+4. Collect the sandbox log for review.
+
+I need to send diagnostics to OpenAI
+
+If you still have problems, send:
+
+- `CODEX_HOME/.sandbox/sandbox.log`
+
+It is also helpful to include:
+
+- a short description of what you were trying to do,
+- whether the `elevated` sandbox failed or the `unelevated` sandbox was used,
+- any error message shown in the app,
+- whether you saw `1385` or another Windows or PowerShell error,
+- and whether you are on Windows 11 or Windows 10.
+
+Do not send:
+
+- the contents of `CODEX_HOME/.sandbox-secrets/`
+
+The IDE extension is installed but unresponsive
+
+Your system may be missing C++ development tools, which some native dependencies require:
+
+- Visual Studio Build Tools (C++ workload)
+- Microsoft Visual C++ Redistributable (x64)
+- With `winget`, run `winget install --id Microsoft.VisualStudio.2022.BuildTools -e`
+
+Then fully restart VS Code after installation.
+
+# Build skills | ChatGPT Learn
+URL: https://developers.openai.com/codex/skills
+
+# Build skills
+
+Use agent skills to extend Codex with task-specific capabilities. A skill packages instructions, resources, and optional scripts so Codex can follow a workflow reliably. Skills build on the open agent skills standard.
+
+Skills are the authoring format for reusable workflows. Plugins distribute reusable skills and connectors to ChatGPT Work on the web and to ChatGPT Work and Codex in the desktop app. Codex CLI can also install plugins. Use skills to design the workflow itself, then package it as a plugin when you want other people in your workspace to install it.
+
+Skills are available in the ChatGPT desktop app, Codex CLI, and IDE extension.
+
+In the ChatGPT desktop app, open Skills in the sidebar to view and explore skills
+created across your projects.
+
+Skills use progressive disclosure to manage context efficiently: Codex starts with each skill's name, description, and file path. Codex loads the full `SKILL.md` instructions only when it decides to use a skill.
+
+Codex includes an initial list of available skills in context so it can choose the right skill for a task. To avoid crowding out the rest of the prompt, this list uses at most 2% of the model’s context window, or 8,000 characters when the context window is unknown. If many skills are installed, Codex shortens skill descriptions first. For large skill sets, Codex may omit some skills from the initial list and show a warning.
+
+This budget applies only to the initial skills list. When Codex selects a skill, it still reads the full SKILL.md instructions for that skill.
+
+A skill is a directory with a `SKILL.md` file plus optional scripts and references. The `SKILL.md` file must include `name` and `description`.
+
+## How Codex uses skills
+
+Codex can activate skills in two ways:
+
+1. Explicit invocation: Include the skill directly in your prompt. In CLI/IDE, run `/skills` or type `$` to mention a skill.
+2. Implicit invocation: Codex can choose a skill when your task matches the skill `description`.
+
+Because implicit matching depends on `description`, write concise descriptions with clear scope and boundaries. Front-load the key use case and trigger words so Codex can still match the skill if descriptions are shortened.
+
+## Create a skill
+
+If you already know the workflow and it's easier to show than describe, use
+Record & Replay. Codex records the workflow,
+inspects the steps, and drafts a reusable skill from the demonstration.
+
+If you want to describe the skill instead, use the built-in creator:
+
+```text
+$skill-creator
+
+```
+
+The creator asks what the skill does, when it should trigger, and whether it should stay instruction-only or include scripts. Instruction-only is the default.
+
+You can also create a skill manually by creating a folder with a `SKILL.md` file:
+
+```md
+---
+name: skill-name
+description: Explain exactly when this skill should and should not trigger.
+---
+
+Skill instructions for Codex to follow.
+
+```
+
+Codex detects skill changes automatically. If an update doesn't appear, restart Codex.
+
+## Where to save skills
+
+Codex reads skills from repository, user, admin, and system locations. For repositories, Codex scans `.agents/skills` in every directory from your current working directory up to the repository root. If two skills share the same `name`, Codex doesn't merge them; both can appear in skill selectors.
+
+| Skill Scope | Location | Suggested use |
+| --- | --- | --- |
+| `REPO` | `$CWD/.agents/skills` | |
+| Current working directory: where you launch Codex. | If you're in a repository or code environment, teams can check in skills relevant to a working folder. For example, skills only relevant to a microservice or a module. | |
+| `REPO` | `$CWD/../.agents/skills` | |
+| A folder above CWD when you launch Codex inside a Git repository. | If you're in a repository with nested folders, organizations can check in skills relevant to a shared area in a parent folder. | |
+| `REPO` | `$REPO_ROOT/.agents/skills` | |
+| The topmost root folder when you launch Codex inside a Git repository. | If you're in a repository with nested folders, organizations can check in skills relevant to everyone using the repository. These serve as root skills available to any subfolder in the repository. | |
+| `USER` | `$HOME/.agents/skills` | |
+| Any skills checked into the user's personal folder. | Use to curate skills relevant to a user that apply to any repository the user may work in. | |
+| `ADMIN` | `/etc/codex/skills` | |
+| Any skills checked into the machine or container in a shared, system location. | Use for SDK scripts, automation, and for checking in default admin skills available to each user on the machine. | |
+| `SYSTEM` | Bundled with Codex by OpenAI. | Useful skills relevant to a broad audience such as the skill-creator and plan skills. Available to everyone when they start Codex. |
+
+Codex supports symlinked skill folders and follows the symlink target when scanning these locations.
+
+These locations are for authoring and local discovery. When you want to
+distribute reusable skills beyond a single repo, or optionally bundle them with
+connectors, use plugins.
+
+## Distribute skills with plugins
+
+Direct skill folders are best for local authoring and repo-scoped workflows. If
+you want to distribute a reusable skill, bundle two or more skills together, or
+ship a skill alongside a connector, package them as a
+plugin.
+
+Plugins can include one or more skills. They can also optionally bundle app
+mappings, MCP server configuration, and presentation assets in a single
+package.
+
+## Install curated skills for local use
+
+To add curated skills beyond the built-ins for your own local Codex setup, use `$skill-installer`. For example, to install the `$linear` skill:
+
+```bash
+$skill-installer linear
+
+```
+
+You can also prompt the installer to download skills from other repositories.
+Codex detects newly installed skills automatically; if one doesn't appear,
+restart Codex.
+
+Use this for local setup and experimentation. For reusable distribution of your
+own skills, prefer plugins.
+
+## Enable or disable skills
+
+Use `[[skills.config]]` entries in `~/.codex/config.toml` to disable a skill without deleting it:
+
+```toml
+[[skills.config]]
+path = "/path/to/skill/SKILL.md"
+enabled = false
+
+```
+
+Restart Codex after changing `~/.codex/config.toml`.
+
+## Optional metadata
+
+Add `agents/openai.yaml` to configure UI metadata in the ChatGPT desktop app, to set invocation policy, and to declare tool dependencies for a more seamless experience with using the skill.
+
+```yaml
+interface:
+  display_name: "Optional user-facing name"
+  short_description: "Optional user-facing description"
+  icon_small: "./assets/small-logo.svg"
+  icon_large: "./assets/large-logo.png"
+  brand_color: "#3B82F6"
+  default_prompt: "Optional surrounding prompt to use the skill with"
+
+policy:
+  allow_implicit_invocation: false
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "openaiDeveloperDocs"
+      description: "OpenAI Docs MCP server"
+      transport: "streamable_http"
+      url: "https://developers.openai.com/mcp"
+
+```
+
+`allow_implicit_invocation` (default: `true`): When `false`, Codex won't implicitly invoke the skill based on user prompt; explicit `$skill` invocation still works.
+
+## Best practices
+
+- Keep each skill focused on one job.
+- Prefer instructions over scripts unless you need deterministic behavior or external tooling.
+- Write imperative steps with explicit inputs and outputs.
+- Test prompts against the skill description to confirm the right trigger behavior.
+
+For more examples, see
+GitHub CI repair,
+PDF,
+Linear,
+openai/skills, and the
+agent skills specification. For
+installable distribution, prefer plugins.
+
+# Model Context Protocol | ChatGPT Learn
+URL: https://developers.openai.com/codex/mcp
+
+# Model Context Protocol
+
+Model Context Protocol (MCP) connects models to tools and context. Use it to
+give ChatGPT or Codex access to third-party documentation, or to let it
+interact with developer tools like your browser or Figma.
+
+ChatGPT web can use remote MCP-backed tools supplied by plugins. Local Codex
+clients can also connect directly to MCP servers and share their configuration.
+
+The ChatGPT desktop app, Codex CLI, and IDE extension support MCP servers and
+share MCP configuration for the same Codex host.
+
+The supported server features below apply to MCP servers configured on a Codex
+host. Hosted plugin tools can have different capabilities.
+
+## Supported MCP features
+
+- STDIO servers: Servers that run as a local process (started by a command). Environment variables
+- Streamable HTTP servers: Servers that you access at an address. Bearer token authentication OAuth authentication ChatGPT session authentication for trusted first-party servers
+- Server instructions: Codex reads the MCP `instructions` field returned during initialization and uses it as server-wide guidance alongside the server's tools.
+
+If you build or maintain an MCP server for Codex, use `instructions` for cross-tool workflows, constraints, and rate limits that apply across the server. Keep the first 512 characters self-contained so the most important guidance is available when Codex is deciding how to use the server.
+
+## Connect Codex to an MCP server
+
+Codex stores MCP configuration in `config.toml` alongside other Codex configuration settings. By default this is `~/.codex/config.toml`, but you can also scope MCP servers to a project with `.codex/config.toml` (trusted projects only).
+
+The ChatGPT desktop app, Codex CLI, and IDE extension share this configuration.
+Once you configure your MCP servers, you can switch among those clients without
+redoing setup.
+
+### Configure with the CLI
+
+#### Add an MCP server
+
+```bash
+codex mcp add <server-name> --env VAR1=VALUE1 --env VAR2=VALUE2 -- <stdio server-command>
+
+```
+
+For example, to add Context7 (a free MCP server for developer documentation), you can run the following command:
+
+```bash
+codex mcp add context7 -- npx -y @upstash/context7-mcp
+
+```
+
+#### Other CLI commands
+
+Run `codex mcp list` to see configured servers. To see all available MCP
+commands, run `codex mcp --help`. For a server that supports OAuth, run
+`codex mcp login `.
+
+#### Terminal UI (TUI)
+
+In the `codex` TUI, use `/mcp` to see your active MCP servers.
+
+### Configure with config.toml
+
+For more fine-grained control, edit `~/.codex/config.toml` or a project-scoped
+`.codex/config.toml`. See the configuration reference
+for a searchable list of every supported MCP option.
+
+Configure each MCP server with a `[mcp_servers.]` table in the configuration file.
+
+#### STDIO servers
+
+- `command` (required): The command that starts the server.
+- `args` (optional): Arguments to pass to the server.
+- `env` (optional): Environment variables to set for the server.
+- `env_vars` (optional): Environment variables to allow and forward.
+- `cwd` (optional): Working directory to start the server from.
+- `experimental_environment` (optional): Set to `remote` to start the stdio
+server through a remote executor environment when one is available.
+
+`env_vars` can contain plain variable names or objects with a source:
+
+```toml
+env_vars = ["LOCAL_TOKEN", { name = "REMOTE_TOKEN", source = "remote" }]
+
+```
+
+String entries and `source = "local"` read from Codex's local environment.
+`source = "remote"` reads from the remote executor environment and requires
+remote MCP stdio.
+
+#### Streamable HTTP servers
+
+- `url` (required): The server address.
+- `auth` (optional): Authentication to try after configured bearer tokens and
+authorization headers. Use `oauth` (the default) for stored MCP OAuth
+credentials. Use `chatgpt` to use the current ChatGPT session for the trusted
+first-party ChatGPT origin, with stored OAuth as a fallback.
+- `bearer_token_env_var` (optional): Environment variable name for a bearer token to send in `Authorization`.
+- `http_headers` (optional): Map of header names to static values.
+- `env_http_headers` (optional): Map of header names to environment variable names (values pulled from the environment).
+
+If no credential source resolves, Codex can connect to the server without
+authentication. Run `codex mcp login ` separately to start an MCP
+OAuth login.
+
+#### Other configuration options
+
+- `startup_timeout_sec` (optional): Timeout (seconds) for the server to start. Default: `10`.
+- `tool_timeout_sec` (optional): Timeout (seconds) for the server to run a tool. Default: `60`.
+- `enabled` (optional): Set `false` to disable a server without deleting it.
+- `required` (optional): Set `true` to make startup fail if this enabled server can't initialize.
+- `enabled_tools` (optional): Tool allow list.
+- `disabled_tools` (optional): Tool deny list (applied after `enabled_tools`).
+- `default_tools_approval_mode` (optional): Default approval behavior for
+tools from this server. Supported values are `auto`, `prompt`, `writes`, and
+`approve`. The `writes` mode prompts for tools that aren't marked read-only.
+- `tools..approval_mode` (optional): Per-tool approval behavior override.
+
+If your OAuth provider requires a fixed callback port, set the top-level `mcp_oauth_callback_port` in `config.toml`. If unset, Codex binds to an ephemeral port.
+
+If your MCP OAuth flow must use a specific callback URL (for example, a remote Devbox ingress URL or a custom callback path), set `mcp_oauth_callback_url`. Codex uses this value as the base callback URL, then appends a server-specific callback ID to produce the OAuth `redirect_uri` it sends during login. Register the full derived `redirect_uri` with your OAuth provider, including the appended callback ID and any configured path, query, or port, rather than registering only the base host or path without that suffix. Local callback URLs (for example `localhost`) bind on the local interface; non-local callback URLs bind on `0.0.0.0` so the callback can reach the host.
+
+If the MCP server advertises `scopes_supported`, Codex prefers those
+server-advertised scopes during OAuth login. Otherwise, Codex falls back to the
+scopes configured in `config.toml`.
+
+#### config.toml examples
+
+```toml
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+env_vars = ["LOCAL_TOKEN"]
+
+[mcp_servers.context7.env]
+MY_ENV_VAR = "MY_ENV_VALUE"
+
+```
+
+```toml
+# Optional MCP OAuth callback overrides (used by `codex mcp login`)
+mcp_oauth_callback_port = 5555
+mcp_oauth_callback_url = "https://devbox.example.internal/callback"
+
+```
+
+```toml
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"
+bearer_token_env_var = "FIGMA_OAUTH_TOKEN"
+http_headers = { "X-Figma-Region" = "us-east-1" }
+
+```
+
+```toml
+[mcp_servers.chrome_devtools]
+url = "http://localhost:3000/mcp"
+enabled_tools = ["open", "screenshot"]
+disabled_tools = ["screenshot"] # applied after enabled_tools
+default_tools_approval_mode = "prompt"
+startup_timeout_sec = 20
+tool_timeout_sec = 45
+enabled = true
+
+[mcp_servers.chrome_devtools.tools.open]
+approval_mode = "approve"
+
+```
+
+### Plugin-provided MCP servers
+
+Installed plugins can bundle MCP servers in their plugin manifest. Those
+servers are launched from the plugin, so user config doesn't set their
+transport command. User config can still control on/off state and tool policy
+under `plugins..mcp_servers.`.
+
+```toml
+[plugins."sample@test".mcp_servers.sample]
+enabled = true
+default_tools_approval_mode = "prompt"
+enabled_tools = ["read", "search"]
+
+[plugins."sample@test".mcp_servers.sample.tools.search]
+approval_mode = "approve"
+
+```
+
+## Examples of useful MCP servers
+
+The list of MCP servers keeps growing. Here are a few common ones:
+
+- OpenAI Docs MCP: Search and read OpenAI developer docs.
+- Context7: Connect to up-to-date developer documentation.
+- Figma Local and Remote: Access your Figma designs.
+- Playwright: Control and inspect a browser using Playwright.
+- Chrome Developer Tools: Control and inspect Chrome.
+- Sentry: Access Sentry logs.
+- GitHub: Manage GitHub beyond what `git` supports (for example, pull requests and issues).

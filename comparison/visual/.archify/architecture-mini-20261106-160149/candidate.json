@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mini Coding Agent · 最小架构建议",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-mini-20261106-160149/mini-agent.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI",
+      "sublabel": "输入与事件展示",
+      "pos": [
+        40,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "AgentRunner",
+      "sublabel": "状态机 / 停止原因",
+      "pos": [
+        350,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "ToolRegistry",
+      "sublabel": "工具目录 / 参数校验",
+      "pos": [
+        650,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "PolicyEngine",
+      "sublabel": "allow / ask / deny",
+      "pos": [
+        950,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "Executor",
+      "sublabel": "批准后执行 / 取消",
+      "pos": [
+        950,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "context",
+      "type": "backend",
+      "label": "ContextProjector",
+      "sublabel": "预算 / 配对 / 压缩",
+      "pos": [
+        350,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "model",
+      "type": "cloud",
+      "label": "ModelAdapter",
+      "sublabel": "唯一模型请求入口",
+      "pos": [
+        40,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "label": "SessionStore",
+      "sublabel": "事件日志 / 重建状态",
+      "pos": [
+        650,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "artifact",
+      "type": "database",
+      "label": "ArtifactStore",
+      "sublabel": "原始结果 / 预览引用",
+      "pos": [
+        950,
+        580
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "instructions",
+      "type": "backend",
+      "label": "InstructionProvider",
+      "sublabel": "规则快照 / 来源",
+      "pos": [
+        350,
+        580
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "config",
+      "type": "backend",
+      "label": "ConfigResolver",
+      "sublabel": "模型 / 目录 / 预算",
+      "pos": [
+        350,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "observe",
+      "type": "frontend",
+      "label": "观察事件",
+      "sublabel": "调用 / 用量 / 停止原因",
+      "pos": [
+        650,
+        580
+      ],
+      "size": [
+        170,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-input",
+      "from": "cli",
+      "to": "runner",
+      "label": "用户任务",
+      "variant": "emphasis"
+    },
+    {
+      "id": "calls",
+      "from": "runner",
+      "to": "registry",
+      "label": "工具意图",
+      "variant": "emphasis"
+    },
+    {
+      "id": "authorize",
+      "from": "registry",
+      "to": "policy",
+      "label": "执行意图",
+      "variant": "security"
+    },
+    {
+      "id": "approved",
+      "from": "policy",
+      "to": "executor",
+      "label": "仅允许时",
+      "variant": "security"
+    },
+    {
+      "id": "result",
+      "from": "executor",
+      "to": "runner",
+      "label": "结果 / 错误",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "log",
+      "from": "runner",
+      "to": "session",
+      "label": "记录 / 恢复"
+    },
+    {
+      "id": "project",
+      "from": "runner",
+      "to": "context",
+      "label": "构造请求"
+    },
+    {
+      "id": "history",
+      "from": "session",
+      "to": "context",
+      "label": "事件事实"
+    },
+    {
+      "id": "request",
+      "from": "context",
+      "to": "model",
+      "label": "有界请求",
+      "variant": "emphasis"
+    },
+    {
+      "id": "response",
+      "from": "model",
+      "to": "runner",
+      "label": "响应意图",
+      "variant": "emphasis"
+    },
+    {
+      "id": "raw-result",
+      "from": "executor",
+      "to": "artifact",
+      "label": "原始输出"
+    },
+    {
+      "id": "artifact-read",
+      "from": "artifact",
+      "to": "context",
+      "label": "按需原文"
+    },
+    {
+      "id": "rules",
+      "from": "instructions",
+      "to": "context",
+      "label": "带来源规则"
+    },
+    {
+      "id": "config",
+      "from": "config",
+      "to": "runner",
+      "label": "有效配置"
+    },
+    {
+      "id": "telemetry",
+      "from": "runner",
+      "to": "observe",
+      "label": "事件流"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "迁移设计，不是产品原始架构",
+      "items": [
+        "面向小型受信任仓库，优先实现 read / search / edit / run_tests。",
+        "先用 fake ModelAdapter 验证控制流，再接真实模型。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "执行权留在程序层",
+      "items": [
+        "模型仅提出动作；schema、权限和 OS 边界独立负责。",
+        "PolicyEngine 拒绝时不进入 Executor；退出后也不能假装副作用已回滚。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "状态与上下文分离",
+      "items": [
+        "SessionStore 保存事实，ContextProjector 选择当前工作视图。",
+        "运行中崩溃的工具标为 unknown，先核查实际状态再决定重试。"
+      ]
+    }
+  ]
+}

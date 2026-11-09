@@ -1,0 +1,63 @@
+{
+  "kind": "DOM interaction checks, not a browser rendering test",
+  "passed": 14,
+  "checks": [
+    {
+      "name": "Nine chapter views render with correct headings",
+      "passed": true
+    },
+    {
+      "name": "Architecture product toggle changes diagram and scope",
+      "passed": true
+    },
+    {
+      "name": "Both sequence variants preserve non-observed label",
+      "passed": true
+    },
+    {
+      "name": "Control-role selection updates detail and pressed state",
+      "passed": true
+    },
+    {
+      "name": "All four context layers have distinct facts",
+      "passed": true
+    },
+    {
+      "name": "Platform toggle distinguishes native Windows and WSL2",
+      "passed": true
+    },
+    {
+      "name": "Comparison filtering and empty state",
+      "passed": true
+    },
+    {
+      "name": "All seven roadmap stages update acceptance criteria",
+      "passed": true
+    },
+    {
+      "name": "All six experiments marked not run; dialog gives hypotheses",
+      "passed": true
+    },
+    {
+      "name": "Source drawer preserves pinned GitHub URL and restored boundary",
+      "passed": true
+    },
+    {
+      "name": "Embedded raw experiment evidence available offline",
+      "passed": true
+    },
+    {
+      "name": "Theme toggling and mobile navigation",
+      "passed": true
+    },
+    {
+      "name": "Local diagrams resolve into Blob URLs and download controls exist",
+      "passed": true
+    },
+    {
+      "name": "No external script/style dependencies in the outer atlas",
+      "passed": true
+    }
+  ],
+  "browser_visual_check": "not_completed_due_to_environment_navigation_policy"
+}

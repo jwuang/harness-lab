@@ -1,0 +1,120 @@
+{
+  "researchDate": "2026-11-06",
+  "archifyVersion": "3.2.0",
+  "archifyCommit": "a4065941f12be7967436261d9934784e381d423c",
+  "verificationSummary": "8 张图的结构、来源（适用图）与严格产物检查通过；浏览器视觉验收受环境管理策略阻止，未标为通过。",
+  "diagrams": [
+    {
+      "id": "codex-architecture",
+      "label": "Codex CLI · 源码架构",
+      "path": ".archify/architecture-codex-20261106-160149/codex.html",
+      "sha256": "25cb964930d3e13c64c920fd39f6a274e19db497117dacece1fe116ca274d890",
+      "receipt": ".archify/architecture-codex-20261106-160149/review-2/codex.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "claude-architecture",
+      "label": "Claude Code · 还原源码架构",
+      "path": ".archify/architecture-claude-20261106-160149/claude.html",
+      "sha256": "78a975086aaa7de329195f3166522aa83baac390addce3e62683a6ba704b8ba9",
+      "receipt": ".archify/architecture-claude-20261106-160149/review-2/claude.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "codex-sequence",
+      "label": "Codex 工程任务 · 源码重建",
+      "path": ".archify/sequence-codex-20261106-160149/codex-task.html",
+      "sha256": "15ffb8d01a5b317573f35d4b1355d77783664e2d29c7834bd47f2db987b480a0",
+      "receipt": ".archify/sequence-codex-20261106-160149/codex-task.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "claude-sequence",
+      "label": "Claude 工程任务 · 还原源码重建",
+      "path": ".archify/sequence-claude-20261106-160149/claude-task.html",
+      "sha256": "cddd12e8685c12392c7cbad75bbba335cdab000ff77684ea9308f4ef7829ccb4",
+      "receipt": ".archify/sequence-claude-20261106-160149/claude-task.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "context",
+      "label": "上下文与记忆 · 概念抽象",
+      "path": ".archify/dataflow-context-20261106-160149/context.html",
+      "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+      "receipt": ".archify/dataflow-context-20261106-160149/review-2/context.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "permissions",
+      "label": "权限关卡 · 迁移设计",
+      "path": ".archify/workflow-permissions-20261106-160149/permissions.html",
+      "sha256": "10f916968a1771c6af75294b288d9992f1ddbc6253ed42a4a7f71a28f14ebc83",
+      "receipt": ".archify/workflow-permissions-20261106-160149/review-2/permissions.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "recovery",
+      "label": "工具与会话恢复 · 迁移设计",
+      "path": ".archify/lifecycle-recovery-20261106-160149/recovery.html",
+      "sha256": "d25acaf01dfe31ff175eff7d54e658a07c82dd21f6b37323bc770cdea7c02af6",
+      "receipt": ".archify/lifecycle-recovery-20261106-160149/review-2/recovery.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "mini",
+      "label": "Mini Coding Agent · 最小架构",
+      "path": ".archify/architecture-mini-20261106-160149/mini-agent.html",
+      "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+      "receipt": ".archify/architecture-mini-20261106-160149/review-3/mini-agent.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    }
+  ]
+}

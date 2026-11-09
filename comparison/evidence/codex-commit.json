@@ -1,0 +1,133 @@
+{
+  "fetched_at": "2026-11-06T15:00:49.278087+00:00",
+  "url": "https://api.github.com/repos/openai/codex/commits/ad1dbba32db4b0204d2f769c762f329dc37c8895",
+  "data": {
+    "sha": "ad1dbba32db4b0204d2f769c762f329dc37c8895",
+    "node_id": "C_kwDOOYsS4doAKGFkMWRiYmEzMmRiNGIwMjA0ZDJmNzY5Yzc2MmYzMjlkYzM3Yzg4OTU",
+    "commit": {
+      "author": {
+        "name": "jif",
+        "email": "jif@openai.com",
+        "date": "2026-11-06T13:02:58Z"
+      },
+      "committer": {
+        "name": "copyberry",
+        "email": "copyberry@app.openai.com",
+        "date": "2026-11-06T13:21:43Z"
+      },
+      "message": "Scope file change approval cancellation to the requesting turn (#59910)\n\n## Why\n\nA delayed file change approval cancellation could interrupt a later turn, even when the original approval was no longer pending.\n\n## What changed\n\nSend `Op::CancelPatchApproval` with the approval ID and requesting turn ID from the app server. Resolve cancellations only for a matching pending approval and interrupt its requesting turn only if it is still active. Route legacy `Op::PatchApproval` abort decisions through the same pending-approval handling.\n\n## Testing\n\nAdd a regression test that cancels an approval, then replays that cancellation while a second turn has a pending approval with the same call ID. Verify that the second approval succeeds and its turn remains active.\n\nGitOrigin-RevId: 4c833ccd0f33c2df4e9dfb25e2729ab19b6c879f",
+      "tree": {
+        "sha": "5284ea65657e702b31ce17791bc8e625852e8878",
+        "url": "https://api.github.com/repos/openai/codex/git/trees/5284ea65657e702b31ce17791bc8e625852e8878"
+      },
+      "url": "https://api.github.com/repos/openai/codex/git/commits/ad1dbba32db4b0204d2f769c762f329dc37c8895",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/openai/codex/commits/ad1dbba32db4b0204d2f769c762f329dc37c8895",
+    "html_url": "https://github.com/openai/codex/commit/ad1dbba32db4b0204d2f769c762f329dc37c8895",
+    "comments_url": "https://api.github.com/repos/openai/codex/commits/ad1dbba32db4b0204d2f769c762f329dc37c8895/comments",
+    "author": {
+      "login": "jif-oai",
+      "id": 230027070,
+      "node_id": "U_kgDODbXvPg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/230027070?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/jif-oai",
+      "html_url": "https://github.com/jif-oai",
+      "followers_url": "https://api.github.com/users/jif-oai/followers",
+      "following_url": "https://api.github.com/users/jif-oai/following{/other_user}",
+      "gists_url": "https://api.github.com/users/jif-oai/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/jif-oai/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/jif-oai/subscriptions",
+      "organizations_url": "https://api.github.com/users/jif-oai/orgs",
+      "repos_url": "https://api.github.com/users/jif-oai/repos",
+      "events_url": "https://api.github.com/users/jif-oai/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/jif-oai/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": null,
+    "parents": [
+      {
+        "sha": "bbf57cec15bcc8b96ec96638d0e83c9d787d6919",
+        "url": "https://api.github.com/repos/openai/codex/commits/bbf57cec15bcc8b96ec96638d0e83c9d787d6919",
+        "html_url": "https://github.com/openai/codex/commit/bbf57cec15bcc8b96ec96638d0e83c9d787d6919"
+      }
+    ],
+    "stats": {
+      "total": 147,
+      "additions": 133,
+      "deletions": 14
+    },
+    "files": [
+      {
+        "sha": "41e0b49f0268dc21c711edd962c380eccc397277",
+        "filename": "codex-rs/app-server/src/bespoke_event_handling.rs",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 5,
+        "changes": 16,
+        "blob_url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fapp-server%2Fsrc%2Fbespoke_event_handling.rs",
+        "raw_url": "https://github.com/openai/codex/raw/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fapp-server%2Fsrc%2Fbespoke_event_handling.rs",
+        "contents_url": "https://api.github.com/repos/openai/codex/contents/codex-rs%2Fapp-server%2Fsrc%2Fbespoke_event_handling.rs?ref=ad1dbba32db4b0204d2f769c762f329dc37c8895",
+        "patch": "@@ -659,6 +659,7 @@ pub(crate) async fn apply_bespoke_event_handling(\n             tokio::spawn(async move {\n                 on_file_change_request_approval_response(\n                     item_id,\n+                    event.turn_id,\n                     pending_request_id,\n                     rx,\n                     conversation,\n@@ -2014,6 +2015,7 @@ fn map_file_change_approval_decision(decision: FileChangeApprovalDecision) -> Re\n #[allow(clippy::too_many_arguments)]\n async fn on_file_change_request_approval_response(\n     item_id: String,\n+    turn_id: String,\n     pending_request_id: RequestId,\n     receiver: oneshot::Receiver<ClientRequestResult>,\n     codex: Arc<CodexThread>,\n@@ -2042,13 +2044,17 @@ async fn on_file_change_request_approval_response(\n         }\n     };\n \n-    if let Err(err) = codex\n-        .submit(Op::PatchApproval {\n+    let op = match decision {\n+        ReviewDecision::Abort => Op::CancelPatchApproval {\n+            id: item_id,\n+            turn_id,\n+        },\n+        decision => Op::PatchApproval {\n             id: item_id,\n             decision,\n-        })\n-        .await\n-    {\n+        },\n+    };\n+    if let Err(err) = codex.submit(op).await {\n         error!(\"failed to submit PatchApproval: {err}\");\n     }\n }"
+      },
+      {
+        "sha": "d230fc4caf1010a7406aa6c44e08ab6d04dc405a",
+        "filename": "codex-rs/core/src/session/handlers.rs",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 8,
+        "changes": 31,
+        "blob_url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fcore%2Fsrc%2Fsession%2Fhandlers.rs",
+        "raw_url": "https://github.com/openai/codex/raw/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fcore%2Fsrc%2Fsession%2Fhandlers.rs",
+        "contents_url": "https://api.github.com/repos/openai/codex/contents/codex-rs%2Fcore%2Fsrc%2Fsession%2Fhandlers.rs?ref=ad1dbba32db4b0204d2f769c762f329dc37c8895",
+        "patch": "@@ -224,13 +224,17 @@ impl Session {\n     }\n }\n \n-pub async fn patch_approval(sess: &Arc<Session>, id: String, decision: ReviewDecision) {\n-    match decision {\n-        ReviewDecision::Abort => {\n-            sess.interrupt_task().await;\n-        }\n-        other => sess.notify_approval(&id, other).await,\n-    }\n+async fn cancel_patch_approval(sess: &Arc<Session>, id: &str, expected_turn_id: Option<&str>) {\n+    let Some((pending, _)) = sess.take_pending_approval(id, expected_turn_id).await else {\n+        return;\n+    };\n+    sess.abort_turn_if_active(\n+        &pending.turn_id,\n+        TurnAbortReason::Interrupted,\n+        /*error*/ None,\n+    )\n+    .await;\n+    let _ = pending.sender.send(ReviewDecision::Abort);\n }\n \n pub async fn request_user_input_response(\n@@ -732,8 +736,19 @@ pub(super) async fn submission_loop(\n                         .await;\n                     false\n                 }\n+                Op::CancelPatchApproval { id, turn_id } => {\n+                    cancel_patch_approval(&sess, &id, Some(&turn_id)).await;\n+                    false\n+                }\n+                Op::PatchApproval {\n+                    id,\n+                    decision: ReviewDecision::Abort,\n+                } => {\n+                    cancel_patch_approval(&sess, &id, /*expected_turn_id*/ None).await;\n+                    false\n+                }\n                 Op::PatchApproval { id, decision } => {\n-                    patch_approval(&sess, id, decision).await;\n+                    sess.notify_approval(&id, decision).await;\n                     false\n                 }\n                 Op::UserInputAnswer { id, response } => {"
+      },
+      {
+        "sha": "e7ec766fb643e55e1583c98977edea2b5358a051",
+        "filename": "codex-rs/core/src/session/patch_approval_tests.rs",
+        "status": "added",
+        "additions": 91,
+        "deletions": 0,
+        "changes": 91,
+        "blob_url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fcore%2Fsrc%2Fsession%2Fpatch_approval_tests.rs",
+        "raw_url": "https://github.com/openai/codex/raw/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fcore%2Fsrc%2Fsession%2Fpatch_approval_tests.rs",
+        "contents_url": "https://api.github.com/repos/openai/codex/contents/codex-rs%2Fcore%2Fsrc%2Fsession%2Fpatch_approval_tests.rs?ref=ad1dbba32db4b0204d2f769c762f329dc37c8895",
+        "patch": "@@ -0,0 +1,91 @@\n+//! File change approval replies are scoped to their requesting turn.\n+\n+use super::*;\n+use pretty_assertions::assert_eq;\n+\n+#[tokio::test]\n+async fn patch_approval_cancel_only_interrupts_its_requesting_turn() -> anyhow::Result<()> {\n+    const CALL_ID: &str = \"patch\";\n+    let (session, first, events) = make_session_and_context_with_rx().await;\n+    let (thread, submissions) = make_thread_for_session(\n+        Arc::clone(&session),\n+        &first,\n+        events.clone(),\n+        SessionSource::Exec,\n+    )\n+    .await;\n+    let dispatcher = tokio::spawn(submission_loop(\n+        Arc::clone(&session),\n+        Arc::clone(&first.config),\n+        submissions,\n+    ));\n+    let request_patch = |turn: Arc<TurnContext>| {\n+        let session = Arc::clone(&session);\n+        tokio::spawn(async move {\n+            session\n+                .spawn_task(\n+                    Arc::clone(&turn),\n+                    Vec::new(),\n+                    NeverEndingTask {\n+                        kind: TaskKind::Regular,\n+                        listen_to_cancellation_token: true,\n+                    },\n+                )\n+                .await;\n+            session\n+                .request_patch_approval(\n+                    &turn,\n+                    CALL_ID.into(),\n+                    HashMap::new(),\n+                    /*reason*/ None,\n+                    /*grant_root*/ None,\n+                )\n+                .await\n+        })\n+    };\n+    let cancel_first_at_next_prompt = async || {\n+        loop {\n+            if matches!(\n+                events.recv().await.expect(\"approval event\").msg,\n+                EventMsg::ApplyPatchApprovalRequest(_)\n+            ) {\n+                break;\n+            }\n+        }\n+        thread\n+            .submit(Op::CancelPatchApproval {\n+                id: CALL_ID.into(),\n+                turn_id: first.sub_id.clone(),\n+            })\n+            .await\n+    };\n+\n+    let first_waiter = request_patch(Arc::clone(&first));\n+    cancel_first_at_next_prompt().await?;\n+    assert_eq!(first_waiter.await?, ReviewDecision::Abort);\n+    let aborted = recv_terminal_event(&events, TerminalEventKind::TurnAborted).await;\n+    assert_eq!(aborted.id, first.sub_id);\n+\n+    let second = session\n+        .new_turn_with_default_settings(\"next\".into(), Default::default())\n+        .await;\n+    let second_waiter = request_patch(Arc::clone(&second));\n+    // Both turns used the same call ID. Replay the first reply while the second prompt is open.\n+    cancel_first_at_next_prompt().await?;\n+    thread\n+        .submit(Op::PatchApproval {\n+            id: CALL_ID.into(),\n+            decision: ReviewDecision::Approved,\n+        })\n+        .await?;\n+    assert_eq!(second_waiter.await?, ReviewDecision::Approved);\n+    assert!(\n+        session\n+            .turn_context_for_sub_id(&second.sub_id)\n+            .await\n+            .is_some()\n+    );\n+    drop(thread);\n+    dispatcher.await?;\n+    Ok(())\n+}"
+      },
+      {
+        "sha": "ba1b5263499046221b204e59165474d05a35444d",
+        "filename": "codex-rs/core/src/session/tests.rs",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "blob_url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fcore%2Fsrc%2Fsession%2Ftests.rs",
+        "raw_url": "https://github.com/openai/codex/raw/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fcore%2Fsrc%2Fsession%2Ftests.rs",
+        "contents_url": "https://api.github.com/repos/openai/codex/contents/codex-rs%2Fcore%2Fsrc%2Fsession%2Ftests.rs?ref=ad1dbba32db4b0204d2f769c762f329dc37c8895",
+        "patch": "@@ -6,6 +6,9 @@ mod compaction_replay_tests;\n #[path = \"notification_tests.rs\"]\n mod notification_tests;\n \n+#[path = \"patch_approval_tests.rs\"]\n+mod patch_approval_tests;\n+\n use super::mcp_refresh::McpRefresh;\n #[path = \"turn_start_mcp_tests.rs\"]\n mod turn_start_mcp_tests;"
+      },
+      {
+        "sha": "a8331276e8bc1cfbb6cc0ddb4b87b6a86abf6bc3",
+        "filename": "codex-rs/protocol/src/protocol.rs",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 1,
+        "changes": 6,
+        "blob_url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fprotocol%2Fsrc%2Fprotocol.rs",
+        "raw_url": "https://github.com/openai/codex/raw/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs%2Fprotocol%2Fsrc%2Fprotocol.rs",
+        "contents_url": "https://api.github.com/repos/openai/codex/contents/codex-rs%2Fprotocol%2Fsrc%2Fprotocol.rs?ref=ad1dbba32db4b0204d2f769c762f329dc37c8895",
+        "patch": "@@ -839,6 +839,10 @@ pub enum Op {\n         decision: ReviewDecision,\n     },\n \n+    /// Cancel the file change approval issued by the named turn.\n+    #[debug(\"CancelPatchApproval {{ id: {id:?}, turn_id: {turn_id:?} }}\")]\n+    CancelPatchApproval { id: String, turn_id: String },\n+\n     /// Resolve an MCP elicitation request.\n     #[debug(\"ResolveElicitation {{ request_id: {request_id:?}, decision: {decision:?} }}\")]\n     ResolveElicitation {\n@@ -1125,7 +1129,7 @@ impl Op {\n             Self::TurnSettings { .. } => \"turn_settings\",\n             Self::InterAgentCommunication { .. } => \"inter_agent_communication\",\n             Self::ExecApproval { .. } => \"exec_approval\",\n-            Self::PatchApproval { .. } => \"patch_approval\",\n+            Self::PatchApproval { .. } | Self::CancelPatchApproval { .. } => \"patch_approval\",\n             Self::ResolveElicitation { .. } => \"resolve_elicitation\",\n             Self::UserInputAnswer { .. } => \"user_input_answer\",\n             Self::RequestPermissionsResponse { .. } => \"request_permissions_response\","
+      }
+    ]
+  }
+}

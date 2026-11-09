@@ -1,0 +1,297 @@
+[
+  {
+    "reference": "C-agent-read",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-agent-refresh",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-agents",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-client",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-compact",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-config",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-entry",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-exec",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-exec-entry",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-followup",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-history",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-loop",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-memory",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-model",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-pairing",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-parallel",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-patch",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-policy",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-policy-retry",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-process",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-prompt",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-record",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-registry",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-resume",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-snapshot",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-state",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-store",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "C-tools",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-api",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-auto",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-cache",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-compact",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-context",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-deps",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-edit",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-entry",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-exec",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-followup",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-instructions",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-loop",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-memory",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-memory-path",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-micro",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-model",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-nested",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-next",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-output",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-parallel",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-policy",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-readme",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-request",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-resume",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-session",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-settings",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-shell",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-stop",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-subagent",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-task",
+    "file_exists": true,
+    "anchor_in_range": true
+  },
+  {
+    "reference": "R-tools",
+    "file_exists": true,
+    "anchor_in_range": true
+  }
+]

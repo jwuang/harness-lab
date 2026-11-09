@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-06T16:18:11.847Z",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/candidate.json",
+    "sha256": "d28207ef7d1037f5a731f79673a1c93e3afa9b1a82efc5fcbac7d20c06fd1dd5",
+    "bytes": 5932
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+    "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+    "bytes": 855400
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/candidate.json",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "d28207ef7d1037f5a731f79673a1c93e3afa9b1a82efc5fcbac7d20c06fd1dd5",
+          "bytes": 5932
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 424,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/candidate.json",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "c34f7c58-7f5f-41eb-9acd-589a2444472d",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/candidate.json",
+        "output": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+        "specification": {
+          "sha256": "d28207ef7d1037f5a731f79673a1c93e3afa9b1a82efc5fcbac7d20c06fd1dd5",
+          "bytes": 5932
+        },
+        "artifact": {
+          "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+          "bytes": 855400
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 161,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "check",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+        "artifact": {
+          "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+          "bytes": 855400
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 20,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 7.5,
+            "maxBends": 3,
+            "routesOverSuggestedBends": 3,
+            "maxStretch": 1.104,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 24,
+            "minInteriorSegmentPx": 196,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "result",
+                  "from": "executor",
+                  "to": "runner",
+                  "label": "结果 / 错误",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "bends": 3,
+                "stretch": 1.104
+              },
+              {
+                "relationship": {
+                  "id": "artifact-read",
+                  "from": "artifact",
+                  "to": "context",
+                  "label": "按需原文",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "bends": 3,
+                "stretch": 1.064
+              },
+              {
+                "relationship": {
+                  "id": "telemetry",
+                  "from": "runner",
+                  "to": "observe",
+                  "label": "事件流",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "bends": 3,
+                "stretch": 1.062
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 40,
+            "emptyTopRatio": 0.054,
+            "occupiedTop": 40,
+            "viewBoxTop": 0,
+            "canvasHeight": 736,
+            "typicalNodeHeight": 64,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1140,
+            "actualBudgetPx": 1140,
+            "actualReaderWidth": 1170,
+            "desiredReaderWidth": 1170,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "user-input",
+              "from": "cli",
+              "to": "runner"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 7.5,
+            "semanticTextCount": 39
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "c34f7c58-7f5f-41eb-9acd-589a2444472d"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 361,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "browser-check",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "c34f7c58-7f5f-41eb-9acd-589a2444472d",
+        "artifact": {
+          "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+          "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+          "bytes": 855400
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "/workspace/harness-lab/comparison/visual/qa/chromium-local-qa.sh"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/browser-check-runtime",
+            "severity": "error",
+            "message": "browser-check could not complete its Chrome inspection.",
+            "subject": {
+              "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html"
+            },
+            "evidence": {
+              "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+            },
+            "supportedFixes": [
+              "resolve the reported Chrome inspection error, then rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3",
+          "receipt": "mini-agent.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3/mini-agent.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3/mini-agent.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3/mini-agent.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-06T16:18:12.874Z",
+  "durationMs": 1026,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-unavailable"
+  }
+}

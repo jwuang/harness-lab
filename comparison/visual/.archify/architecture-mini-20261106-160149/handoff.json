@@ -1,0 +1,17 @@
+{
+  "title": "Mini Coding Agent最小架构",
+  "type": "architecture",
+  "html": ".archify/architecture-mini-20261106-160149/mini-agent.html",
+  "candidate": ".archify/architecture-mini-20261106-160149/candidate.json",
+  "evidence": "conceptual-design",
+  "scope": "概念抽象与迁移设计，不是产品完整实现或实验轨迹",
+  "receipt": ".archify/architecture-mini-20261106-160149/review-3/mini-agent.finalize-summary.json",
+  "automated_gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "browser_limit": "Chrome navigation blocked by administrator policy; no perceptual review claimed.",
+  "update_notice_required": false
+}

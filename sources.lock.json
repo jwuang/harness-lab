@@ -1,0 +1,27 @@
+{
+  "research_date": "2026-11-06",
+  "prepared_for_github": "2026-11-09",
+  "repositories": [
+    {
+      "path": "codex/repo",
+      "url": "https://github.com/openai/codex.git",
+      "commit": "ad1dbba32db4b0204d2f769c762f329dc37c8895"
+    },
+    {
+      "path": "claude-code/repo",
+      "url": "https://github.com/anthropics/claude-code.git",
+      "commit": "90380efca7f9d73e206fac453f841b6acd664f4d"
+    },
+    {
+      "path": "claude-code/sourcemap",
+      "url": "https://github.com/jwuang/claude-code-sourcemap.git",
+      "commit": "a8a678cb6244e6770e1e421767ff0987a1d95549"
+    },
+    {
+      "path": "tools/archify",
+      "url": "https://github.com/tt-a1i/archify.git",
+      "commit": "a4065941f12be7967436261d9934784e381d423c"
+    }
+  ],
+  "source_note": "Claude Code sourcemap is an unofficial reconstruction whose repository declares version 2.1.88; provenance limits are preserved in the report."
+}

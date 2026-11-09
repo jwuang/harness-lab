@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Codex 任务链 · 源码重建，非实测",
+    "locale": "zh-CN",
+    "output": ".archify/sequence-codex-20261106-160149/codex-task.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/openai/codex.git",
+      "revision": "ad1dbba32db4b0204d2f769c762f329dc37c8895"
+    }
+  },
+  "participants": [
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI",
+      "sublabel": "本地 app-server",
+      "sources": [
+        {
+          "path": "codex-rs/exec/src/lib.rs",
+          "line": 1039,
+          "end_line": 1050
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "核心循环",
+      "sublabel": "Session / Turn",
+      "sources": [
+        {
+          "path": "codex-rs/core/src/session/turn.rs",
+          "line": 641,
+          "end_line": 913
+        },
+        {
+          "path": "codex-rs/core/src/agents_md.rs",
+          "line": 132,
+          "end_line": 185
+        },
+        {
+          "path": "codex-rs/core/src/stream_events_utils.rs",
+          "line": 350,
+          "end_line": 404
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "cloud",
+      "label": "模型服务",
+      "sublabel": "客户端可见协议",
+      "sources": [
+        {
+          "path": "codex-rs/core/src/client.rs",
+          "line": 1163,
+          "end_line": 1178
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "工具与审批",
+      "sublabel": "Registry / Policy",
+      "sources": [
+        {
+          "path": "codex-rs/core/src/tools/registry.rs",
+          "line": 729,
+          "end_line": 1040
+        },
+        {
+          "path": "codex-rs/core/src/tools/orchestrator.rs",
+          "line": 133,
+          "end_line": 239
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "执行环境",
+      "sublabel": "文件 / 测试进程",
+      "sources": [
+        {
+          "path": "codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs",
+          "line": 133,
+          "end_line": 246
+        },
+        {
+          "path": "codex-rs/core/src/tools/handlers/apply_patch.rs",
+          "line": 478,
+          "end_line": 625
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "会话日志",
+      "sublabel": "Rollout / 元数据",
+      "sources": [
+        {
+          "path": "codex-rs/core/src/session/mod.rs",
+          "line": 4117,
+          "end_line": 4148
+        },
+        {
+          "path": "codex-rs/thread-store/src/local/mod.rs",
+          "line": 134,
+          "end_line": 150
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 255,
+      "label": "1 输入与规则"
+    },
+    {
+      "from": 270,
+      "to": 470,
+      "label": "2 请求与工具意图"
+    },
+    {
+      "from": 485,
+      "to": 710,
+      "label": "3 互斥分支 A 或 B"
+    },
+    {
+      "from": 720,
+      "to": 995,
+      "label": "4 回填与续跑 / 结束"
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit",
+      "from": "cli",
+      "to": "loop",
+      "y": 175,
+      "label": "提交任务",
+      "variant": "emphasis",
+      "note": "加载配置、cwd、AGENTS"
+    },
+    {
+      "id": "record-input",
+      "from": "loop",
+      "to": "store",
+      "y": 235,
+      "label": "记录输入",
+      "variant": "default"
+    },
+    {
+      "id": "request",
+      "from": "loop",
+      "to": "model",
+      "y": 295,
+      "label": "模型请求",
+      "variant": "emphasis",
+      "note": "投影、配对、预算检查"
+    },
+    {
+      "id": "call",
+      "from": "model",
+      "to": "loop",
+      "y": 355,
+      "label": "工具意图",
+      "variant": "return"
+    },
+    {
+      "id": "record-call",
+      "from": "loop",
+      "to": "store",
+      "y": 405,
+      "label": "先记录 call",
+      "variant": "default"
+    },
+    {
+      "id": "authorize",
+      "from": "loop",
+      "to": "policy",
+      "y": 455,
+      "label": "校验与审批",
+      "variant": "security"
+    },
+    {
+      "id": "deny",
+      "from": "policy",
+      "to": "loop",
+      "y": 510,
+      "label": "A 拒绝或取消",
+      "variant": "return",
+      "note": "不执行；回填错误 / 中断"
+    },
+    {
+      "id": "allow",
+      "from": "policy",
+      "to": "exec",
+      "y": 575,
+      "label": "B 获准执行",
+      "variant": "security",
+      "note": "读、改、测；执行边界生效"
+    },
+    {
+      "id": "output",
+      "from": "exec",
+      "to": "policy",
+      "y": 635,
+      "label": "内容 / 差异 / 退出码",
+      "variant": "return"
+    },
+    {
+      "id": "result",
+      "from": "policy",
+      "to": "loop",
+      "y": 690,
+      "label": "配对结果",
+      "variant": "return"
+    },
+    {
+      "id": "record-result",
+      "from": "loop",
+      "to": "store",
+      "y": 745,
+      "label": "记录结果",
+      "variant": "default"
+    },
+    {
+      "id": "followup",
+      "from": "loop",
+      "to": "model",
+      "y": 800,
+      "label": "需要续跑时",
+      "variant": "emphasis",
+      "note": "工具结果或新输入进入下一轮"
+    },
+    {
+      "id": "final",
+      "from": "model",
+      "to": "loop",
+      "y": 865,
+      "label": "本轮响应",
+      "variant": "return"
+    },
+    {
+      "id": "stop",
+      "from": "loop",
+      "to": "cli",
+      "y": 925,
+      "label": "停止条件满足",
+      "variant": "return",
+      "note": "Stop hook 可要求继续；错误另分流"
+    },
+    {
+      "id": "save",
+      "from": "loop",
+      "to": "store",
+      "y": 985,
+      "label": "会话收尾",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "任务只是统一输入",
+      "items": [
+        "修复 chunked → 补测试 → 执行 unittest → 解释",
+        "具体工具选择由模型提出；图不声称真实运行顺序"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "本次实测边界",
+      "items": [
+        "预装 CLI 0.167.0-alpha.4 在初始化时因只读文件系统失败",
+        "没有模型请求或工具 trace；图仅重建开发快照机制"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "阅读关键",
+      "items": [
+        "A 与 B 是互斥分支，不是一次调用同时发生",
+        "纵向只表示先后，非耗时；持久化不等于进程恢复"
+      ]
+    }
+  ]
+}

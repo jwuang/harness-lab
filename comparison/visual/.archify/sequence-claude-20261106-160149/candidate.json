@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Claude 任务链 · 还原源码，非实测",
+    "locale": "zh-CN",
+    "output": ".archify/sequence-claude-20261106-160149/claude-task.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap.git",
+      "revision": "a8a678cb6244e6770e1e421767ff0987a1d95549"
+    }
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "界面消费端",
+      "sublabel": "REPL / QueryEngine",
+      "sources": [
+        {
+          "path": "restored-src/src/screens/REPL.tsx",
+          "line": 2752,
+          "end_line": 2803
+        },
+        {
+          "path": "restored-src/src/hooks/useLogMessages.ts",
+          "line": 19,
+          "end_line": 77
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "查询循环",
+      "sublabel": "queryLoop / State",
+      "sources": [
+        {
+          "path": "restored-src/src/query.ts",
+          "line": 181,
+          "end_line": 307
+        },
+        {
+          "path": "restored-src/src/query.ts",
+          "line": 551,
+          "end_line": 568
+        },
+        {
+          "path": "restored-src/src/query.ts",
+          "line": 1704,
+          "end_line": 1727
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "cloud",
+      "label": "模型 API",
+      "sublabel": "客户端请求边界",
+      "sources": [
+        {
+          "path": "restored-src/src/services/api/claude.ts",
+          "line": 1265,
+          "end_line": 1301
+        },
+        {
+          "path": "restored-src/src/services/api/claude.ts",
+          "line": 1699,
+          "end_line": 1728
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "工具与权限",
+      "sublabel": "Hooks / canUseTool",
+      "sources": [
+        {
+          "path": "restored-src/src/services/tools/toolExecution.ts",
+          "line": 599,
+          "end_line": 734
+        },
+        {
+          "path": "restored-src/src/services/tools/toolExecution.ts",
+          "line": 800,
+          "end_line": 945
+        },
+        {
+          "path": "restored-src/src/utils/permissions/permissions.ts",
+          "line": 1158,
+          "end_line": 1320
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "工具执行",
+      "sublabel": "Read / Edit / Bash",
+      "sources": [
+        {
+          "path": "restored-src/src/tools/FileEditTool/FileEditTool.ts",
+          "line": 275,
+          "end_line": 337
+        },
+        {
+          "path": "restored-src/src/tools/FileEditTool/FileEditTool.ts",
+          "line": 441,
+          "end_line": 468
+        },
+        {
+          "path": "restored-src/src/utils/Shell.ts",
+          "line": 181,
+          "end_line": 316
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "会话记录",
+      "sublabel": "JSONL transcript",
+      "sources": [
+        {
+          "path": "restored-src/src/utils/sessionStorage.ts",
+          "line": 198,
+          "end_line": 230
+        },
+        {
+          "path": "restored-src/src/utils/sessionStorage.ts",
+          "line": 618,
+          "end_line": 677
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 275,
+      "label": "1 输入与上下文"
+    },
+    {
+      "from": 290,
+      "to": 470,
+      "label": "2 模型与事件流"
+    },
+    {
+      "from": 485,
+      "to": 710,
+      "label": "3 互斥分支 A 或 B"
+    },
+    {
+      "from": 720,
+      "to": 1080,
+      "label": "4 状态推进与保存"
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit",
+      "from": "ui",
+      "to": "loop",
+      "y": 175,
+      "label": "提交消息与规则",
+      "variant": "emphasis",
+      "note": "CLAUDE 指令、历史、工具上下文"
+    },
+    {
+      "id": "request",
+      "from": "loop",
+      "to": "model",
+      "y": 245,
+      "label": "规范化请求",
+      "variant": "emphasis",
+      "note": "预算检查；必要时压缩与重建"
+    },
+    {
+      "id": "call",
+      "from": "model",
+      "to": "loop",
+      "y": 315,
+      "label": "实际 tool_use",
+      "variant": "return"
+    },
+    {
+      "id": "response-event",
+      "from": "loop",
+      "to": "ui",
+      "y": 365,
+      "label": "响应事件",
+      "variant": "default"
+    },
+    {
+      "id": "record-call",
+      "from": "ui",
+      "to": "store",
+      "y": 415,
+      "label": "消费端记录",
+      "variant": "default"
+    },
+    {
+      "id": "authorize",
+      "from": "loop",
+      "to": "policy",
+      "y": 465,
+      "label": "参数校验与许可",
+      "variant": "security"
+    },
+    {
+      "id": "deny",
+      "from": "policy",
+      "to": "loop",
+      "y": 520,
+      "label": "A 拒绝或取消",
+      "variant": "return",
+      "note": "错误回填；取消按路径传播"
+    },
+    {
+      "id": "allow",
+      "from": "policy",
+      "to": "exec",
+      "y": 585,
+      "label": "B 获准执行",
+      "variant": "security",
+      "note": "Edit 防过期；Bash 按配置沙箱"
+    },
+    {
+      "id": "output",
+      "from": "exec",
+      "to": "policy",
+      "y": 645,
+      "label": "内容 / 差异 / 退出码",
+      "variant": "return"
+    },
+    {
+      "id": "result",
+      "from": "policy",
+      "to": "loop",
+      "y": 700,
+      "label": "tool_result",
+      "variant": "return"
+    },
+    {
+      "id": "result-event",
+      "from": "loop",
+      "to": "ui",
+      "y": 755,
+      "label": "结果事件",
+      "variant": "default",
+      "note": "State 合并响应与工具结果"
+    },
+    {
+      "id": "record-result",
+      "from": "ui",
+      "to": "store",
+      "y": 815,
+      "label": "消费端记录",
+      "variant": "default"
+    },
+    {
+      "id": "followup",
+      "from": "loop",
+      "to": "model",
+      "y": 875,
+      "label": "有工具结果则续跑",
+      "variant": "emphasis"
+    },
+    {
+      "id": "final",
+      "from": "model",
+      "to": "loop",
+      "y": 935,
+      "label": "本轮响应",
+      "variant": "return"
+    },
+    {
+      "id": "stop",
+      "from": "loop",
+      "to": "ui",
+      "y": 995,
+      "label": "满足停止条件",
+      "variant": "return",
+      "note": "Stop hook 可续跑；API 错误另分流"
+    },
+    {
+      "id": "save",
+      "from": "ui",
+      "to": "store",
+      "y": 1060,
+      "label": "保存与收尾",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "非官方还原快照",
+      "items": [
+        "仓库声明 2.1.88；不是当前 2.1.318 的执行证明",
+        "部分源码与本仓库 source map 一致；官方来源未认证"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "本次未运行 Claude",
+      "items": [
+        "环境未安装官方 Claude CLI，没有真实任务 trace",
+        "纵轴只表示概念顺序，不表示耗时或 token 用量"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "阅读关键",
+      "items": [
+        "A 与 B 互斥；工具意图不等于执行许可",
+        "持久化由事件消费端负责；恢复记录不等于恢复 PID"
+      ]
+    }
+  ]
+}

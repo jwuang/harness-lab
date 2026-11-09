@@ -1,0 +1,8 @@
+{
+  "archify_diagrams": 8,
+  "static_gates": "all_pass",
+  "diagram_hashes_match_embedded_manifest": true,
+  "dom_interaction_checks": 14,
+  "browser_visual_review": "blocked_by_environment_navigation_policy",
+  "standalone_html_bytes": 9230499
+}

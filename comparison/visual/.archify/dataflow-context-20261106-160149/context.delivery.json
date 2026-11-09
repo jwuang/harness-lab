@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "44872d9a-1180-4474-b09a-59691d047da0",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+  "specification": {
+    "sha256": "118ef51b5789ba91b55419b614ec59e0f45bbdcf78c6afd9a675908338823a75",
+    "bytes": 4508
+  },
+  "artifact": {
+    "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+    "bytes": 842717
+  }
+}

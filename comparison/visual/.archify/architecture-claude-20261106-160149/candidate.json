@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Claude Code · 还原快照的执行架构",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-claude-20261106-160149/claude.html",
+    "repository": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap.git",
+      "revision": "a8a678cb6244e6770e1e421767ff0987a1d95549"
+    }
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI 与交互入口",
+      "sublabel": "REPL / print QueryEngine",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/main.tsx",
+          "line": 585,
+          "end_line": 610
+        },
+        {
+          "path": "restored-src/src/QueryEngine.ts",
+          "line": 675,
+          "end_line": 730
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "状态与模型循环",
+      "sublabel": "queryLoop / Context 构建",
+      "pos": [
+        370,
+        40
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/query.ts",
+          "line": 241,
+          "end_line": 279
+        },
+        {
+          "path": "restored-src/src/query.ts",
+          "line": 1715,
+          "end_line": 1727
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "模型 API 服务",
+      "sublabel": "接收请求 / 返回生成结果",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/services/api/claude.ts",
+          "line": 1265,
+          "end_line": 1301
+        },
+        {
+          "path": "restored-src/src/services/api/claude.ts",
+          "line": 1699,
+          "end_line": 1728
+        }
+      ]
+    },
+    {
+      "id": "guidance",
+      "type": "backend",
+      "label": "项目指令与附件",
+      "sublabel": "CLAUDE.md / 条件规则",
+      "pos": [
+        40,
+        260
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/utils/claudemd.ts",
+          "line": 790,
+          "end_line": 934
+        },
+        {
+          "path": "restored-src/src/utils/attachments.ts",
+          "line": 1777,
+          "end_line": 1842
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "会话持久记录",
+      "sublabel": "JSONL / 会话元数据",
+      "pos": [
+        370,
+        260
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/utils/sessionStorage.ts",
+          "line": 198,
+          "end_line": 215
+        },
+        {
+          "path": "restored-src/src/utils/sessionRestore.ts",
+          "line": 409,
+          "end_line": 500
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "security",
+      "label": "工具控制层",
+      "sublabel": "Schema / Hooks / canUseTool",
+      "pos": [
+        700,
+        260
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/services/tools/toolExecution.ts",
+          "line": 599,
+          "end_line": 620
+        },
+        {
+          "path": "restored-src/src/utils/permissions/permissions.ts",
+          "line": 1158,
+          "end_line": 1320
+        },
+        {
+          "path": "restored-src/src/services/tools/StreamingToolExecutor.ts",
+          "line": 129,
+          "end_line": 150
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "本地工具执行",
+      "sublabel": "文件工具；Bash 按配置隔离",
+      "pos": [
+        560,
+        500
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/tools/FileEditTool/FileEditTool.ts",
+          "line": 275,
+          "end_line": 337
+        },
+        {
+          "path": "restored-src/src/utils/Shell.ts",
+          "line": 181,
+          "end_line": 316
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "type": "external",
+      "label": "MCP 服务调用",
+      "sublabel": "stdio / 远端 HTTP",
+      "pos": [
+        900,
+        500
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "restored-src/src/services/mcp/client.ts",
+          "line": 1743,
+          "end_line": 1830
+        },
+        {
+          "path": "restored-src/src/services/mcp/client.ts",
+          "line": 595,
+          "end_line": 625
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "input",
+      "from": "cli",
+      "to": "session",
+      "label": "提交",
+      "variant": "default"
+    },
+    {
+      "id": "events",
+      "from": "session",
+      "to": "cli",
+      "label": "事件",
+      "variant": "default"
+    },
+    {
+      "id": "request",
+      "from": "session",
+      "to": "model",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "id": "response",
+      "from": "model",
+      "to": "session",
+      "label": "响应",
+      "variant": "default"
+    },
+    {
+      "id": "rules",
+      "from": "guidance",
+      "to": "session",
+      "label": "附加",
+      "variant": "default"
+    },
+    {
+      "id": "persist",
+      "from": "cli",
+      "to": "store",
+      "label": "消费事件",
+      "variant": "default"
+    },
+    {
+      "id": "restore",
+      "from": "store",
+      "to": "cli",
+      "label": "恢复",
+      "variant": "default"
+    },
+    {
+      "id": "dispatch",
+      "from": "session",
+      "to": "tools",
+      "label": "tool_use",
+      "variant": "emphasis"
+    },
+    {
+      "id": "result",
+      "from": "tools",
+      "to": "session",
+      "label": "结果",
+      "variant": "default"
+    },
+    {
+      "id": "local",
+      "from": "tools",
+      "to": "exec",
+      "label": "允许后",
+      "variant": "security"
+    },
+    {
+      "id": "local-result",
+      "from": "exec",
+      "to": "tools",
+      "label": "输出",
+      "variant": "default"
+    },
+    {
+      "id": "mcp-call",
+      "from": "tools",
+      "to": "mcp",
+      "label": "授权后",
+      "variant": "security"
+    },
+    {
+      "id": "mcp-result",
+      "from": "mcp",
+      "to": "tools",
+      "label": "结果",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "非官方还原源码 · 声明 2.1.88",
+      "items": [
+        "固定 a8a678c；来源真实性尚未完成官方发行物核验。",
+        "不代表当前公开发行 2.1.318；图不是实际任务运行轨迹。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "不同执行边界",
+      "items": [
+        "Bash sandbox 不覆盖文件工具、MCP 服务和 Hooks。",
+        "参数、权限与并发检查由程序执行；模型只提出调用。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "状态与记忆",
+      "items": [
+        "事件消费端保存 transcript；活动上下文可被裁剪与压缩。",
+        "Auto memory 受配置覆盖；子 Agent 复用 query，但拥有独立上下文。"
+      ]
+    }
+  ]
+}

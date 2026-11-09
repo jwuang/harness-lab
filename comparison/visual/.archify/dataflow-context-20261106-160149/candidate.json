@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "上下文不是完整历史 · 概念模型",
+    "locale": "zh-CN",
+    "output": ".archify/dataflow-context-20261106-160149/context.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "事实与规则"
+    },
+    {
+      "label": "选择与压缩"
+    },
+    {
+      "label": "工作视图"
+    },
+    {
+      "label": "请求与响应"
+    },
+    {
+      "label": "追加下一轮"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "events",
+      "type": "database",
+      "label": "原始事件日志",
+      "sublabel": "用户 / 调用 / 结果",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "artifacts",
+      "type": "database",
+      "label": "工具输出文件",
+      "sublabel": "原文与证据引用",
+      "stage": 0,
+      "row": 3
+    },
+    {
+      "id": "rules",
+      "type": "database",
+      "label": "项目指令",
+      "sublabel": "路径 / 作用域 / 版本",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "memories",
+      "type": "database",
+      "label": "跨会话记忆",
+      "sublabel": "经验索引 / 按需读",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "summary",
+      "type": "backend",
+      "label": "生成摘要边界",
+      "sublabel": "有损 / 保留未决状态",
+      "stage": 1,
+      "row": 3
+    },
+    {
+      "id": "project",
+      "type": "backend",
+      "label": "选择与配对",
+      "sublabel": "预算 / 近期 / call-ID",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "view",
+      "type": "backend",
+      "label": "有预算的投影",
+      "sublabel": "并非磁盘完整记录",
+      "stage": 2,
+      "row": 2
+    },
+    {
+      "id": "request",
+      "type": "backend",
+      "label": "组装 API 请求",
+      "sublabel": "历史 + 规则 + 工具",
+      "stage": 3,
+      "row": 2
+    },
+    {
+      "id": "model",
+      "type": "cloud",
+      "label": "模型服务",
+      "sublabel": "文本 / 工具调用意图",
+      "stage": 3,
+      "row": 3
+    },
+    {
+      "id": "recorder",
+      "type": "backend",
+      "label": "记录新事件",
+      "sublabel": "响应与工具结果",
+      "stage": 4,
+      "row": 2
+    },
+    {
+      "id": "next",
+      "type": "database",
+      "label": "下一轮日志",
+      "sublabel": "回到选择与配对",
+      "stage": 4,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "from": "events",
+      "to": "project",
+      "label": "历史事件",
+      "variant": "emphasis"
+    },
+    {
+      "from": "artifacts",
+      "to": "project",
+      "label": "预览与引用"
+    },
+    {
+      "from": "events",
+      "to": "summary",
+      "label": "预算不足时"
+    },
+    {
+      "from": "summary",
+      "to": "view",
+      "label": "摘要边界"
+    },
+    {
+      "from": "project",
+      "to": "view",
+      "label": "近期工作集",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rules",
+      "to": "request",
+      "label": "规则快照"
+    },
+    {
+      "from": "memories",
+      "to": "request",
+      "label": "选中的经验"
+    },
+    {
+      "from": "view",
+      "to": "request",
+      "label": "配对消息",
+      "variant": "emphasis"
+    },
+    {
+      "from": "request",
+      "to": "model",
+      "label": "模型输入",
+      "variant": "emphasis"
+    },
+    {
+      "from": "model",
+      "to": "recorder",
+      "label": "响应事件",
+      "variant": "emphasis"
+    },
+    {
+      "from": "recorder",
+      "to": "next",
+      "label": "追加保存",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "概念抽象，不是同一套产品实现",
+      "items": [
+        "综合两份研究提炼的迁移模型；两产品具体触发、存储和压缩路径不同。",
+        "读取工具原文应按需进行；历史保存量不等于单次模型输入量。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cache 不等于 Memory",
+      "items": [
+        "请求可携带缓存提示；服务端命中时减少重复计算。",
+        "缓存不会扩大上下文窗口，也不会自动召回已移出请求的内容。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "摘要仍需可靠性约束",
+      "items": [
+        "保留目标、未决错误、变更文件与调用结果配对。",
+        "摘要可有损；失败应保留旧检查点，不伪装成功。"
+      ]
+    }
+  ]
+}

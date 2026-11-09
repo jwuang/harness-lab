@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "09d951fa-f239-4e21-a999-191bc64d7fcb",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/claude-task.html",
+  "specification": {
+    "sha256": "a3aaf52d44a71188118a3ee782709b7ce7a8d49dfca0ac1c180e7adf42a362fd",
+    "bytes": 7337
+  },
+  "artifact": {
+    "sha256": "cddd12e8685c12392c7cbad75bbba335cdab000ff77684ea9308f4ef7829ccb4",
+    "bytes": 846163
+  }
+}

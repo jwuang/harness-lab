@@ -1,0 +1,19 @@
+{
+  "returncode": 1,
+  "timed_out": false,
+  "command": [
+    "/opt/codex/bin/codex",
+    "-a",
+    "never",
+    "exec",
+    "--ignore-user-config",
+    "-s",
+    "workspace-write",
+    "--ephemeral",
+    "-C",
+    "/workspace/harness-lab/comparison/experiments/codex",
+    "--json",
+    "-"
+  ],
+  "elapsed_seconds": 0.21
+}

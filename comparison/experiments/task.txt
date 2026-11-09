@@ -1,0 +1,1 @@
+修复 src/chunking.py 中的 chunked(items, size)：按 size 分块，保留全部元素；空输入返回 []；size <= 0 时抛出 ValueError。添加必要的回归测试（单元素、空输入、恰好整除、有余数、非法 size），运行 python3 -m unittest discover -s tests -v，最后简要解释修改和实际测试结果。只修改本合成仓库，不联网、不安装依赖；任务应在 8 次工具调用内结束。

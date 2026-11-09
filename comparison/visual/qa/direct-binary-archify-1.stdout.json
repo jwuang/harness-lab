@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "browser-check",
+  "evidenceKind": "automated-browser",
+  "status": "fail",
+  "visualReview": "not-requested",
+  "provenance": "current",
+  "deliveryReceiptId": "fcc72918-43e5-49cc-8831-d22567cced62",
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html",
+    "sha256": "25a5b5aaab036a15632d5858aa804b7802f199b54f91ebb321f3d5cb26685cda",
+    "bytes": 851237
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "/workspace/harness-lab/comparison/visual/qa/chromium-local-qa.sh"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "containment": {
+    "status": "fail",
+    "policy": "fit-or-reader-declared-readable-vertical-scroll",
+    "viewports": []
+  },
+  "themeStates": {
+    "status": "fail",
+    "viewports": []
+  },
+  "readability": {
+    "status": "fail",
+    "minimumProjectedNodeTextPx": 6,
+    "viewports": []
+  },
+  "viewerChrome": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "not-requested",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "directory": "/workspace/harness-lab/comparison/visual/qa/direct-binary-archify-1",
+    "receipt": "codex.browser-check.json",
+    "files": []
+  },
+  "error": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+}

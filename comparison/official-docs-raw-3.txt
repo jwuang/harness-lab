@@ -1,0 +1,2657 @@
+# Sandbox | ChatGPT Learn
+URL: https://developers.openai.com/codex/sandboxing
+
+# Sandbox
+
+The sandbox is the boundary that lets the agent act autonomously without giving it
+unrestricted access to your machine. When a local chat runs commands in the
+ChatGPT desktop app, Codex CLI, or IDE extension, those commands run inside a
+constrained environment instead of running with full access by default.
+
+That environment defines what the agent can do on its own, such as which files it
+can modify and whether commands can use the network. When a task stays inside
+those boundaries, the agent can keep moving without stopping for confirmation. When
+it needs to go beyond them, the approval flow takes over.
+
+Sandboxing and approvals are different controls that work together. The
+sandbox defines technical boundaries. The approval policy decides when the
+agent must stop and ask before crossing them.
+
+## What the sandbox does
+
+The sandbox applies to spawned commands, not just to built-in file
+operations. If the agent runs tools like `git`, package managers, or test runners,
+those commands inherit the same sandbox boundaries.
+
+Codex uses platform-native enforcement on each OS. The implementation differs
+between macOS, Linux, WSL2, and native Windows, but the idea is the same across
+surfaces: give the agent a bounded place to work so routine tasks can run
+autonomously inside clear limits.
+
+## Why it matters
+
+The sandbox reduces approval fatigue. Instead of asking you to confirm every
+low-risk command, the agent can read files, make edits, and run routine project
+commands within the boundary you already approved.
+
+It also gives you a clearer trust model for agentic work. You aren't just
+trusting the agent's intentions; you are trusting that the agent is operating
+inside enforced limits. That makes it easier to let the agent work independently
+while still knowing when it will stop and ask for help.
+
+## Getting started
+
+The default permissions mode applies sandboxing automatically.
+
+### Prerequisites
+
+On macOS, sandboxing works out of the box using the built-in Seatbelt
+framework.
+
+On Windows, Codex uses the native Windows
+sandbox when you run in PowerShell and the
+Linux sandbox implementation when you run in WSL2.
+
+On Linux and WSL2, install `bubblewrap` with your package manager first:
+
+```bash
+sudo apt install bubblewrap
+
+```
+
+```bash
+sudo dnf install bubblewrap
+
+```
+
+Codex uses the first `bwrap` executable it finds on `PATH`. If no `bwrap`
+executable is available, Codex falls back to a bundled helper, but that helper
+requires support for unprivileged user namespace creation. Installing the
+distribution package that provides `bwrap` keeps this setup reliable.
+
+Codex surfaces a startup warning when `bwrap` is missing or when the helper
+can't create the needed user namespace. On distributions that restrict this
+AppArmor setting, prefer loading the `bwrap` AppArmor profile so `bwrap` can
+keep working without disabling the restriction globally.
+
+Ubuntu AppArmor note: On Ubuntu 25.04, installing `bubblewrap` from
+Ubuntu's package repository should work without extra AppArmor setup. The
+`bwrap-userns-restrict` profile ships in the `apparmor` package at
+`/etc/apparmor.d/bwrap-userns-restrict`.
+
+On Ubuntu 24.04, Codex may still warn that it can't create the needed user
+namespace after `bubblewrap` is installed. Copy and load the extra profile:
+
+```bash
+sudo apt update
+sudo apt install apparmor-profiles apparmor-utils
+sudo install -m 0644 \
+  /usr/share/apparmor/extra-profiles/bwrap-userns-restrict \
+  /etc/apparmor.d/bwrap-userns-restrict
+sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+
+```
+
+`apparmor_parser -r` loads the profile into the kernel without a reboot. You
+can also reload all AppArmor profiles:
+
+```bash
+sudo systemctl reload apparmor.service
+
+```
+
+If that profile is unavailable or does not resolve the issue, you can disable
+the AppArmor unprivileged user namespace restriction with:
+
+```bash
+sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+```
+
+## How permissions work
+
+Use the permissions control for your surface to change how Codex handles local
+actions.
+
+Approvals determine when Codex pauses before an action, while the sandbox
+determines which files and network resources commands can access. When an
+approval offers different scopes, such as approving once or for the session,
+choose the narrowest scope that lets the task continue. Keep the project
+boundary as the default; use separate projects or worktrees instead of
+broadening access across unrelated repositories.
+
+In the ChatGPT desktop app, use the permissions control beneath the composer.
+Depending on your configuration, the menu can include Ask for approval,
+Approve for me for eligible approval requests, Full access, and named or
+custom permissions profiles.
+
+## Configure defaults
+
+To start with the same behavior every time, set defaults in `config.toml`.
+Config basics explains how it works, and the
+Configuration reference documents the exact keys for
+`sandbox_mode`, `approval_policy`, `approvals_reviewer`, and
+`sandbox_workspace_write.writable_roots`. Use those settings to decide how much
+autonomy the agent gets by default, which directories it can write to, when it
+should pause for approval, and who reviews eligible approval requests.
+
+At a high level, the common sandbox modes are:
+
+- `read-only`: The agent can inspect files, but it can't edit files or run
+commands without approval.
+- `workspace-write`: The agent can read files, edit within the workspace, and run
+routine local commands inside that boundary. This is the default low-friction
+mode for local work.
+- `danger-full-access`: The agent runs without sandbox restrictions. This removes
+the filesystem and network boundaries and should be used only when you want
+the agent to act with full access.
+
+The common approval policies are:
+
+- `untrusted`: The agent asks before running commands that aren't in its trusted
+set.
+- `on-request`: The agent works inside the sandbox by default and asks when it
+needs to go beyond that boundary.
+- `never`: The agent doesn't stop for approval prompts.
+
+When approvals are interactive, you can also choose who reviews them with
+`approvals_reviewer`:
+
+- `user`: approval prompts surface to the user. This is the default.
+- `auto_review`: eligible approval prompts go to a reviewer agent (see
+automatic review).
+
+Full access means using `sandbox_mode = "danger-full-access"` together with
+`approval_policy = "never"`. By contrast, the lower-risk local automation
+preset is `sandbox_mode = "workspace-write"` together with
+`approval_policy = "on-request"`, or the matching CLI flags
+`--sandbox workspace-write --ask-for-approval on-request`. You can then keep
+`approvals_reviewer = "user"` for manual approvals or set
+`approvals_reviewer = "auto_review"` for automatic approval review.
+
+If you need the agent to work across more than one directory, writable roots let
+you extend the places it can modify without removing the sandbox entirely. If
+you need a broader or narrower trust boundary, adjust the default sandbox mode
+and approval policy instead of relying on one-off exceptions.
+
+When a workflow needs a specific exception, use rules. Rules
+let you allow, prompt, or forbid command prefixes outside the sandbox, which is
+often a better fit than broadly expanding access. For IDE-specific settings
+entry points, see Codex IDE extension settings.
+
+Automatic review, when available, doesn't change the sandbox boundary. It's
+one possible `approvals_reviewer` for approval requests at that boundary, such
+as sandbox escalations, blocked network access, or side-effecting tool calls
+that still need approval. Actions already allowed inside the sandbox run
+without extra review. For the reviewer lifecycle, trigger types, denial
+semantics, and configuration details, see
+automatic review.
+
+Platform details live in the platform-specific docs. For native Windows setup,
+behavior, and troubleshooting, see Windows. For admin
+requirements and organization-level constraints on sandboxing and approvals, see
+Agent approvals & security.
+
+# Agent approvals & security | ChatGPT Learn
+URL: https://developers.openai.com/codex/agent-approvals-security
+
+# Agent approvals & security
+
+Codex helps protect your code and data and reduces the risk of misuse.
+
+This page covers how to operate Codex safely, including sandboxing, approvals,
+and network access. If you are looking for Codex Security, the product for
+scanning connected GitHub repositories, see Codex Security.
+
+By default, the agent runs with network access turned off. Locally, Codex uses an OS-enforced sandbox that limits what it can touch (typically to the current workspace), plus an approval policy that controls when it must stop and ask you before acting.
+
+For a high-level explanation of how sandboxing works across the ChatGPT desktop app,
+Codex CLI, and IDE extension, see sandboxing.
+For a broader enterprise security overview, see the Codex security white paper.
+
+## Sandbox and approvals
+
+Codex security controls come from two layers that work together:
+
+- Sandbox mode: What Codex can do technically (for example, where it can write and whether it can reach the network) when it executes model-generated commands.
+- Approval policy: When Codex must ask you before it executes an action (for example, leaving the sandbox, using the network, or running commands outside a trusted set).
+
+Codex uses different sandbox modes depending on where you run it:
+
+- Codex cloud: Runs in isolated OpenAI-managed containers, preventing access to your host system or unrelated data. Uses a two-phase runtime model: setup runs before the agent phase and can access the network to install specified dependencies, then the agent phase runs offline by default unless you enable internet access for that environment. Secrets configured for cloud environments are available only during setup and are removed before the agent phase starts.
+- Codex CLI / IDE extension: OS-level mechanisms enforce sandbox policies. Defaults include no network access and write permissions limited to the active workspace. You can configure the sandbox, approval policy, and network settings based on your risk tolerance.
+
+In the `Auto` preset (for example, `--sandbox workspace-write --ask-for-approval on-request`), Codex can read files, make edits, and run commands in the working directory automatically.
+
+Codex asks for approval to edit files outside the workspace or to run commands that require network access. If you want to chat or plan without making changes, switch to `read-only` mode with the `/permissions` command.
+
+Codex can also elicit approval for app (connector) tool calls that advertise side effects, even when the action isn't a shell command or file change. Destructive app/MCP tool calls always require approval when the tool advertises a destructive annotation, even if it also advertises other hints (for example, read-only hints).
+
+## Network access
+
+For Codex cloud, see agent internet access to enable full internet access or a domain allow list.
+
+For the ChatGPT desktop app, Codex CLI, or IDE extension, the default `workspace-write` sandbox mode keeps network access turned off unless you enable it in your configuration:
+
+```toml
+[sandbox_workspace_write]
+network_access = true
+
+```
+
+### Network isolation
+
+Network access is controlled through destination rules that apply to scripts,
+programs, and subprocesses spawned by commands. When command network access is
+already enabled, turn on the `network_proxy` feature to constrain that traffic
+to the network policy you configure.
+
+```toml
+[features.network_proxy]
+enabled = true
+domains = { "api.openai.com" = "allow", "example.com" = "deny" }
+
+```
+
+For a one-off CLI session, use the boolean shorthand when you only need the
+toggle, and the table form when you also set policy options:
+
+```bash
+codex \
+  -c 'features.network_proxy=true' \
+  -c 'sandbox_workspace_write.network_access=true'
+
+codex \
+  -c 'features.network_proxy.enabled=true' \
+  -c 'features.network_proxy.domains={ "api.openai.com" = "allow", "example.com" = "deny" }' \
+  -c 'sandbox_workspace_write.network_access=true'
+
+```
+
+The feature changes how enabled network access is enforced; it does not grant
+network access by itself. Use `sandbox_workspace_write.network_access` with
+`workspace-write` config to decide whether commands have network access at all:
+
+- Network off + `network_proxy` on: network stays off, and the feature does nothing.
+- Network on + `network_proxy` off: network stays on with unrestricted direct
+outbound access.
+- Network on + `network_proxy` on: network stays on, and outbound traffic is
+constrained by the configured network policy.
+
+Admin-managed `experimental_network` requirements are separate from the user
+feature toggle. They can configure and start sandboxed networking without
+`features.network_proxy`, but they do not turn on network access when the active
+sandbox keeps it off. See Managed configuration
+for the administrator-side `requirements.toml` shape.
+
+#### Network policy
+
+Domain rules are allowlist-first:
+
+- Exact hosts match only themselves.
+- `*.example.com` matches subdomains such as `api.example.com`, but not
+`example.com`.
+- `**.example.com` matches both the apex and subdomains.
+- A global `*` allow rule matches any public host that is not denied. Treat `*`
+as broad network access and prefer scoped rules when you can.
+- `deny` always wins over `allow`, and global `*` is only valid for allow rules.
+
+#### Local and private destinations
+
+By default, `allow_local_binding = false` blocks loopback, link-local, and
+private destinations:
+
+- Specific exceptions: add an exact local IP literal or `localhost` allow rule
+when a command needs one local target.
+- Broader access: set `allow_local_binding = true` only when you intentionally
+want wider local/private reach.
+- Wildcards: wildcard rules do not count as explicit local exceptions.
+- Resolved addresses: hostnames that resolve to local/private IPs stay blocked
+even if they match the allowlist.
+
+#### DNS rebinding protections
+
+Before allowing a hostname, Codex performs a best-effort DNS and IP
+classification check:
+
+- Lookups that fail or time out are blocked.
+- Hostnames that resolve to non-public addresses are blocked.
+- The check reduces DNS rebinding risk, but it does not eliminate it. Preventing
+rebinding completely would require pinning resolved IPs through the transport
+layer.
+
+If hostile DNS is in scope, enforce egress controls at a lower layer too.
+
+#### Dangerous settings
+
+Two settings deliberately widen the trust boundary:
+
+- `dangerously_allow_non_loopback_proxy = true` can expose proxy listeners beyond
+loopback.
+- `dangerously_allow_all_unix_sockets = true` bypasses the Unix socket allowlist.
+
+Use them only in tightly controlled environments. When Unix socket proxying is
+enabled, listeners stay loopback-only even if non-loopback binding was requested,
+so sandboxed networking does not become a remote bridge into local daemons.
+
+`network_proxy` is off by default. When you enable it:
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `enabled` | `false` | Starts sandboxed networking only when command network access is already on. |
+| `domains` | unset | Uses allowlist behavior, so no external destinations are allowed until you add `allow` rules. Supports exact hosts, scoped wildcards, and global `*` allow rules; `deny` always wins. |
+| `unix_sockets` | unset | No Unix socket destinations are allowed until you add explicit `allow` rules. |
+| `allow_local_binding` | `false` | Blocks local and private-network destinations unless you add an exact local IP literal or `localhost` allow rule, or explicitly opt into broader local/private access. |
+| `enable_socks5` | `true` | Exposes SOCKS5 support when policy allows it. |
+| `enable_socks5_udp` | `true` | Allows UDP over SOCKS5 when SOCKS5 is available. |
+| `allow_upstream_proxy` | `true` | Lets sandboxed networking honor an upstream proxy from the environment. |
+| `dangerously_allow_non_loopback_proxy` | `false` | Keeps listener endpoints on loopback unless you deliberately expose them beyond localhost. |
+| `dangerously_allow_all_unix_sockets` | `false` | Keeps Unix socket access allowlist-based unless you deliberately bypass that protection. |
+
+You can also control the web search tool without granting full network access to spawned commands. Codex defaults to using a web search cache to access results. The cache is an OpenAI-maintained index of web results, so cached mode returns pre-indexed results instead of fetching live pages. This reduces exposure to prompt injection from arbitrary live content, but you should still treat web results as untrusted. If you are using `--yolo` or another full access sandbox setting, web search defaults to live results. Use `--search` or set `web_search = "live"` to allow live browsing, or set it to `"disabled"` to turn the tool off:
+
+```toml
+web_search = "cached"  # default
+# web_search = "disabled"
+# web_search = "live"  # same as --search
+
+```
+
+Set `web_search = "indexed"` when external web access should be gated by the
+search index. Use caution when enabling network access or web search in Codex.
+Prompt injection can cause the agent to fetch and follow untrusted instructions.
+
+## Defaults and recommendations
+
+- On launch, Codex detects whether the folder is version-controlled and recommends:
+- Version-controlled folders: `Auto` (workspace write + on-request approvals)
+- Non-version-controlled folders: `read-only`
+- Depending on your setup, Codex may also start in `read-only` until you explicitly trust the working directory (for example, via an onboarding prompt or `/permissions`).
+- The workspace includes the current directory and temporary directories like `/tmp`. Use the `/status` command to see which directories are in the workspace.
+- To accept the defaults, run `codex`.
+- You can set these explicitly:
+- `codex --sandbox workspace-write --ask-for-approval on-request`
+- `codex --sandbox read-only --ask-for-approval on-request`
+
+### Protected paths in writable roots
+
+In the default `workspace-write` sandbox policy, writable roots still include protected paths:
+
+- `<writable_root>/.git` is protected as read-only whether it appears as a directory or file.
+- If `<writable_root>/.git` is a pointer file (`gitdir: ...`), the resolved Git directory path is also protected as read-only.
+- `<writable_root>/.agents` is protected as read-only when it exists as a directory.
+- `<writable_root>/.codex` is protected as read-only when it exists as a directory.
+- Protection is recursive, so everything under those paths is read-only.
+
+### Run without approval prompts
+
+You can disable approval prompts with `--ask-for-approval never` or `-a never` (shorthand).
+
+This option works with all `--sandbox` modes, so you still control Codex's level of autonomy. Codex makes a best effort within the constraints you set.
+
+If you need Codex to read files, make edits, and run commands with network access without approval prompts, use `--sandbox danger-full-access` (or the `--dangerously-bypass-approvals-and-sandbox` flag). Use caution before doing so.
+
+For a middle ground, `approval_policy = { granular = { ... } }` lets you keep specific approval prompt categories interactive while automatically rejecting others. The granular policy covers sandbox approvals, execpolicy-rule prompts, MCP prompts, `request_permissions` prompts, and skill-script approvals.
+
+### Automatic approval reviews
+
+By default, approval requests route to you:
+
+```toml
+approvals_reviewer = "user"
+
+```
+
+Automatic approval reviews apply when approvals are interactive, such as
+`approval_policy = "on-request"` or a granular approval policy. Set
+`approvals_reviewer = "auto_review"` to route eligible approval requests
+through a reviewer agent before Codex runs the request:
+
+```toml
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+```
+
+For the full reviewer lifecycle, trigger conditions, configuration precedence,
+and failure behavior, see
+Auto-review.
+
+The reviewer evaluates only actions that already need approval, such as sandbox
+escalations, blocked network requests, `request_permissions` prompts, or
+side-effecting app and MCP tool calls. Actions that stay inside the sandbox
+continue without an extra review step.
+
+The reviewer policy checks for data exfiltration, credential probing, persistent
+security weakening, and destructive actions. Low-risk and medium-risk actions
+can proceed when policy allows them. The policy denies critical-risk actions.
+High-risk actions require enough user authorization and no matching deny rule.
+Prompt-build, review-session, and parse failures fail closed. Timeouts are
+surfaced separately, but the action still does not run.
+
+The default reviewer policy
+is in the open-source Codex repository. Enterprises can replace its
+tenant-specific section with `guardian_policy_config` in managed requirements.
+Local `[auto_review].policy` text is also supported, but managed requirements
+take precedence. For setup details, see
+Managed configuration.
+
+In the ChatGPT desktop app, these reviews appear as automatic review items with a status
+such as Reviewing, Approved, Denied, Aborted, or Timed out. They can also
+include a risk level and user-authorization assessment for the reviewed
+request.
+
+Automatic review uses extra model calls, so it can add to Codex usage. Admins
+can constrain it with `allowed_approvals_reviewers`.
+
+### Common sandbox and approval combinations
+
+| Intent | Flags / config | Effect |
+| --- | --- | --- |
+| Auto (preset) | no flags needed or `--sandbox workspace-write --ask-for-approval on-request` | Codex can read files, make edits, and run commands in the workspace. Codex requires approval to edit outside the workspace or to access network. |
+| Safe read-only browsing | `--sandbox read-only --ask-for-approval on-request` | Codex can read files and answer questions. Codex requires approval to make edits, run commands, or access network. |
+| Read-only non-interactive (CI) | `--sandbox read-only --ask-for-approval never` | Codex can only read files; never asks for approval. |
+| Automatically edit but ask for approval to run untrusted commands | `--sandbox workspace-write --ask-for-approval untrusted` | Codex can read and edit files but asks for approval before running untrusted commands. |
+| Auto-review mode | `--sandbox workspace-write --ask-for-approval on-request -c approvals_reviewer=auto_review` or `approvals_reviewer = "auto_review"` | Same sandbox boundary as standard on-request mode, but eligible approval requests are reviewed by Auto-review instead of surfacing to the user. |
+| Dangerous full access | `--dangerously-bypass-approvals-and-sandbox` (alias: `--yolo`) | No sandbox; no approvals (not recommended) |
+
+For non-interactive runs, use `codex exec --sandbox workspace-write`; Codex keeps older `codex exec --full-auto` invocations as a deprecated compatibility path and prints a warning.
+
+With `--ask-for-approval untrusted`, Codex runs only known-safe read operations automatically. Commands that can mutate state or trigger external execution paths (for example, destructive Git operations or Git output/config-override flags) require approval.
+
+#### Configuration in `config.toml`
+
+For the broader configuration workflow, see Config basics, Advanced Config, and the Configuration Reference.
+
+```toml
+# Always ask for approval mode
+approval_policy = "untrusted"
+sandbox_mode    = "read-only"
+allow_login_shell = false # optional hardening: disallow login shells for shell-based tools
+
+# Optional: Allow network in workspace-write mode
+[sandbox_workspace_write]
+network_access = true
+
+# Optional: granular approval policy
+# approval_policy = { granular = {
+#   sandbox_approval = true,
+#   rules = true,
+#   mcp_elicitations = true,
+#   request_permissions = false,
+#   skill_approval = false
+# } }
+
+```
+
+You can also save presets as profile files, then select them with `codex --profile profile-name`:
+
+```toml
+# ~/.codex/full_auto.config.toml
+approval_policy = "on-request"
+sandbox_mode    = "workspace-write"
+
+```
+
+```toml
+# ~/.codex/readonly_quiet.config.toml
+approval_policy = "never"
+sandbox_mode    = "read-only"
+
+```
+
+### Test the sandbox locally
+
+To see what happens when a command runs under the Codex sandbox, use these Codex CLI commands:
+
+```bash
+# macOS
+codex sandbox macos [--permissions-profile <name>] [--log-denials] [COMMAND]...
+# Linux
+codex sandbox linux [--permissions-profile <name>] [COMMAND]...
+# Windows
+codex sandbox windows [--permissions-profile <name>] [COMMAND]...
+
+```
+
+The `sandbox` command is also available as `codex debug`, and the platform helpers have aliases (for example `codex sandbox seatbelt` and `codex sandbox landlock`).
+
+## OS-level sandbox
+
+Codex enforces the sandbox differently depending on your OS:
+
+- macOS uses Seatbelt policies and runs commands using `sandbox-exec` with a profile (`-p`) that corresponds to the `--sandbox` mode you selected. When restricted read access enables platform defaults, Codex appends a curated macOS platform policy (instead of broadly allowing `/System`) to preserve common tool compatibility.
+- Linux uses `bwrap` plus `seccomp` by default.
+- Windows uses the Linux sandbox implementation when running in Windows Subsystem for Linux 2 (WSL2). WSL1 was supported through Codex `0.114`; starting in `0.115`, the Linux sandbox moved to `bwrap`, so WSL1 is no longer supported. When running natively on Windows, Codex uses a Windows sandbox implementation.
+
+If you use the Codex IDE extension on Windows, it supports WSL2 directly. Set the following in your VS Code settings to keep the agent inside WSL2 whenever it's available:
+
+```json
+{
+  "chatgpt.runCodexInWindowsSubsystemForLinux": true
+}
+
+```
+
+This ensures the IDE extension inherits Linux sandbox semantics for commands, approvals, and filesystem access even when the host OS is Windows. Learn more in the WSL guide.
+
+When running natively on Windows, configure the native sandbox mode in `config.toml`:
+
+```toml
+[windows]
+sandbox = "unelevated" # or "elevated"
+# sandbox_private_desktop = true  # default; set false only for compatibility
+
+```
+
+See the Windows setup guide for details.
+
+When you run Linux in a containerized environment such as Docker, the sandbox may not work if the host or container configuration blocks the namespace, setuid `bwrap`, or `seccomp` operations that Codex needs.
+
+In that case, configure your Docker container to provide the isolation you need, then run `codex` with `--sandbox danger-full-access` (or the `--dangerously-bypass-approvals-and-sandbox` flag) inside the container.
+
+### Run Codex in Dev Containers
+
+If your host cannot run the Linux sandbox directly, or if your organization already standardizes on containerized development, run Codex with Dev Containers and let Docker provide the outer isolation boundary. This works with Visual Studio Code Dev Containers and compatible tools.
+
+Use the Codex secure devcontainer example as a reference implementation. The example installs Codex, common development tools, `bubblewrap`, and firewall-based outbound controls.
+
+Devcontainers provide substantial protection, but they do not prevent every
+attack. If you run Codex with `--sandbox danger-full-access` or
+`--dangerously-bypass-approvals-and-sandbox` inside the container, a malicious
+project can exfiltrate anything available inside the devcontainer, including
+Codex credentials. Use this pattern only with trusted repositories, and
+monitor Codex activity as you would in any other elevated environment.
+
+The reference implementation includes:
+
+- an Ubuntu 24.04 base image with Codex and common development tools installed;
+- an allowlist-driven firewall profile for outbound access;
+- VS Code settings and extension recommendations for reopening the workspace in a container;
+- persistent mounts for command history and Codex configuration;
+- `bubblewrap`, so Codex can still use its Linux sandbox when the container grants the needed capabilities.
+
+To try it:
+
+1. Install Visual Studio Code and the Dev Containers extension.
+2. Copy the Codex example `.devcontainer` setup into your repository, or start from the Codex repository directly.
+3. In VS Code, run Dev Containers: Open Folder in Container... and select `.devcontainer/devcontainer.secure.json`.
+4. After the container starts, open a terminal and run `codex`.
+
+You can also start the container from the CLI:
+
+```bash
+devcontainer up --workspace-folder . --config .devcontainer/devcontainer.secure.json
+
+```
+
+The example has three main pieces:
+
+- `.devcontainer/devcontainer.secure.json` controls container settings, capabilities, mounts, environment variables, and VS Code extensions.
+- `.devcontainer/Dockerfile.secure` defines the Ubuntu-based image and installed tools.
+- `.devcontainer/init-firewall.sh` applies the outbound network policy.
+
+The reference firewall is intentionally a starting point. If you depend on domain allowlisting for isolation, implement DNS rebinding and DNS refresh protections that fit your environment, such as TTL-aware refreshes or a DNS-aware firewall.
+
+Inside the container, choose one of these modes:
+
+- Keep Codex's Linux sandbox enabled if the Dev Container profile grants the capabilities needed for `bwrap` to create the inner sandbox.
+- If the container is your intended security boundary, run Codex with `--sandbox danger-full-access` inside the container so Codex does not try to create a second sandbox layer.
+
+## Version control
+
+Codex works best with a version control workflow:
+
+- Work on a feature branch and keep `git status` clean before delegating. This keeps Codex patches easier to isolate and revert.
+- Prefer patch-based workflows (for example, `git diff`/`git apply`) over editing tracked files directly. Commit frequently so you can roll back in small increments.
+- Treat Codex suggestions like any other PR: run targeted verification, review diffs, and document decisions in commit messages for auditing.
+
+## Monitoring and telemetry
+
+Codex supports opt-in monitoring via OpenTelemetry (OTel) to help teams audit usage, investigate issues, and meet compliance requirements without weakening local security defaults. Telemetry is off by default; enable it explicitly in your configuration.
+
+### Overview
+
+- Codex turns off OTel export by default to keep local runs self-contained.
+- When enabled, Codex emits structured log events covering chats, API requests, SSE/WebSocket stream activity, user prompts (redacted by default), tool approval decisions, and tool results.
+- Codex tags exported events with `service.name` (originator), CLI version, and an environment label to separate dev/staging/prod traffic.
+
+### Enable OTel (opt-in)
+
+Add an `[otel]` block to your Codex configuration (typically `~/.codex/config.toml`), choosing an exporter and whether to log prompt text.
+
+```toml
+[otel]
+environment = "staging"   # dev | staging | prod
+exporter = "none"          # none | otlp-http | otlp-grpc
+log_user_prompt = false     # redact prompt text unless policy allows
+
+```
+
+- `exporter = "none"` leaves instrumentation active but doesn't send data anywhere.
+- To send events to your own collector, pick one of:
+
+```toml
+[otel]
+exporter = { otlp-http = {
+  endpoint = "https://otel.example.com/v1/logs",
+  protocol = "binary",
+  headers = { "x-otlp-api-key" = "${OTLP_TOKEN}" }
+}}
+
+```
+
+```toml
+[otel]
+exporter = { otlp-grpc = {
+  endpoint = "https://otel.example.com:4317",
+  headers = { "x-otlp-meta" = "abc123" }
+}}
+
+```
+
+Codex batches events and flushes them on shutdown. Codex exports only telemetry produced by its OTel module.
+
+### Event categories
+
+Representative event types include:
+
+- `codex.conversation_starts` (model, reasoning settings, sandbox/approval policy)
+- `codex.api_request` (attempt, status/success, duration, and error details)
+- `codex.sse_event` (stream event kind, success/failure, duration, plus token counts on `response.completed`)
+- `codex.websocket_request` and `codex.websocket_event` (request duration plus per-message kind/success/error)
+- `codex.user_prompt` (length; content redacted unless explicitly enabled)
+- `codex.tool_decision` (approved/denied, source: configuration vs. user)
+- `codex.tool_result` (duration, success, output snippet)
+
+Associated OTel metrics (counter plus duration histogram pairs) include `codex.api_request`, `codex.sse_event`, `codex.websocket.request`, `codex.websocket.event`, and `codex.tool.call` (with corresponding `.duration_ms` instruments).
+
+For the full event catalog and configuration reference, see the Codex configuration documentation on GitHub.
+
+### Security and privacy guidance
+
+- Keep `log_user_prompt = false` unless policy explicitly permits storing prompt contents. Prompts can include source code and sensitive data.
+- Route telemetry only to collectors you control; apply retention limits and access controls aligned with your compliance requirements.
+- Treat tool arguments and outputs as sensitive. Favor redaction at the collector or SIEM when possible.
+- Review local data retention settings (for example, `history.persistence` / `history.max_bytes`) if you don't want Codex to save session transcripts under `CODEX_HOME`. See Advanced Config and Configuration Reference.
+- If you run the CLI with network access turned off, OTel export can't reach your collector. To export, allow network access in `workspace-write` mode for the OTel endpoint, or export from Codex cloud with the collector domain on your approved list.
+- Review events periodically for approval/sandbox changes and unexpected tool executions.
+
+OTel is optional and designed to complement, not replace, the sandbox and approval protections described above.
+
+## Managed configuration
+
+Enterprise admins can configure Codex security settings for their workspace in Managed configuration. See that page for setup and policy details.
+
+# Memories | ChatGPT Learn
+URL: https://developers.openai.com/codex/customization/memories
+
+# Memories
+
+Memories let ChatGPT and Codex carry useful context from earlier work into
+future work.
+ChatGPT web uses ChatGPT memory, while local Codex clients use a separate local
+memory store and controls.
+
+Keep required team guidance in `AGENTS.md` or checked-in documentation. Treat
+memories as a helpful recall layer, not as the only source for rules that must
+always apply.
+
+In the ChatGPT desktop app, use `/memories` to choose whether a task can use
+local memories or contribute to future memories. Manage the feature from
+Settings > Personalization when you need to turn it on or off.
+
+Chronicle is a desktop-only feature that helps
+Codex recover recent working context from your screen to build up memory.
+
+## How local Codex memories work
+
+After you enable memories, Codex can turn useful context from eligible prior
+tasks into local memory files. Codex skips active or short-lived sessions,
+redacts secrets from generated memory fields, and updates memories in the
+background instead of immediately at the end of every task.
+
+Memories may not update right away when a task ends. Codex waits until a
+task has been idle long enough to avoid summarizing work that's still in
+progress.
+
+Memory generation can also skip a background pass when your Codex rate-limit
+remaining percentage is below the configured threshold, so Codex doesn't spend
+quota when you're near a limit.
+
+## Local memory storage
+
+Codex stores memories under your Codex home directory. By default, that's
+`~/.codex`. See Config and state locations
+for how Codex uses `CODEX_HOME`.
+
+The main memory files live under `~/.codex/memories/` and include summaries,
+durable entries, recent inputs, and supporting evidence from prior tasks.
+
+Treat these files as generated state. You can inspect them when troubleshooting
+or before sharing your Codex home directory, but don't rely on editing them by
+hand as your primary control surface.
+
+## Control local memories per task
+
+In the ChatGPT desktop app and Codex TUI, use `/memories` to control memory behavior for
+the current task. Task-level choices let you decide whether the current
+task can use existing memories and whether Codex can use the task to
+generate future memories.
+
+Task-level choices don't change your global memory settings.
+
+## Review local memories
+
+Don't store secrets in memories. Codex redacts secrets from generated memory
+fields, but you should still review memory files before sharing your Codex home
+directory or generated memory artifacts.
+
+## Configure local memories
+
+Local Codex memories are off by default. In the ChatGPT desktop app, open
+Settings > Personalization and turn on Enable memories.
+
+For config-based setup, add the feature flag to `config.toml`:
+
+```toml
+[features]
+memories = true
+
+```
+
+For config file locations and the full list of memory-related settings, see
+Config basics and the configuration
+reference.
+
+Common memory-specific settings include:
+
+- `memories.generate_memories`: controls whether newly created tasks can be
+stored as memory-generation inputs.
+- `memories.use_memories`: controls whether Codex injects existing memories into
+future sessions.
+- `memories.disable_on_external_context`: when `true`, keeps tasks that used
+external context such as MCP tool calls, web search, or tool search out of
+memory generation. The older `memories.no_memories_if_mcp_or_web_search` key
+is still accepted as an alias.
+- `memories.min_rate_limit_remaining_percent`: controls the minimum remaining
+Codex rate-limit percentage required before memory generation starts.
+- `memories.extract_model`: overrides the model used for per-task memory
+extraction.
+- `memories.consolidation_model`: overrides the model used for global memory
+consolidation.
+
+# Config basics | ChatGPT Learn
+URL: https://developers.openai.com/codex/config-basic
+
+# Config basics
+
+Codex reads configuration details from more than one location. Your personal defaults live in `~/.codex/config.toml`, and you can add project overrides with `.codex/config.toml` files. For security, Codex loads project `.codex/` layers only when you trust the project.
+
+## Codex configuration file
+
+Codex stores user-level configuration at `~/.codex/config.toml`. To scope settings to a specific project or subfolder, add a `.codex/config.toml` file in your repo.
+
+To open the configuration file from the Codex IDE extension, select the gear icon in the top-right corner, then select Codex Settings > Open config.toml.
+
+The CLI and IDE extension share the same configuration layers. You can use them to:
+
+- Set the default model and provider.
+- Configure approval policies and sandbox settings.
+- Configure MCP servers.
+
+## Configuration precedence
+
+Codex resolves values in this order (highest precedence first):
+
+1. CLI flags and `--config` overrides
+2. Project config files: `.codex/config.toml`, ordered from the project root down to your current working directory (closest wins; trusted projects only)
+3. Profile files selected with `--profile profile-name` (`~/.codex/profile-name.config.toml`)
+4. User config: `~/.codex/config.toml`
+5. System config (if present): `/etc/codex/config.toml` on Unix
+6. Built-in defaults
+
+Use that precedence to set shared defaults in `config.toml` and keep profile files focused on the values that differ.
+
+If you mark a project as untrusted, Codex skips project-scoped `.codex/` layers, including project-local config, hooks, and rules. User and system config still load, including user/global hooks and rules.
+
+For one-off overrides via `-c`/`--config` (including TOML quoting rules), see Advanced Config.
+
+On managed machines, your organization may also enforce constraints via
+`requirements.toml` (for example, disallowing `approval_policy = "never"` or
+`sandbox_mode = "danger-full-access"`). See Managed
+configuration and Admin-enforced
+requirements.
+
+## Common configuration options
+
+Here are a few options people change most often:
+
+#### Default model
+
+Choose the model Codex uses by default in the CLI and IDE.
+
+```toml
+model = "gpt-5.6"
+
+```
+
+#### Approval prompts
+
+Control when Codex pauses to ask before running generated commands.
+
+```toml
+approval_policy = "on-request"
+
+```
+
+For behavior differences between `untrusted`, `on-request`, and `never`, see Run without approval prompts and Common sandbox and approval combinations.
+
+#### Sandbox level
+
+Adjust how much filesystem and network access Codex has while executing commands.
+
+```toml
+sandbox_mode = "workspace-write"
+
+```
+
+For mode-by-mode behavior (including protected `.git`/`.codex` paths and network defaults), see Sandbox and approvals, Protected paths in writable roots, and Network access.
+
+#### Permission profiles
+
+Codex also supports named permission profiles for reusable filesystem and
+network policies. Built-in profiles are `:read-only`, `:workspace`, and
+`:danger-full-access`. Custom profiles use `[permissions.]` tables and a
+matching `default_permissions` value. See Permissions.
+
+#### Windows sandbox mode
+
+When running Codex natively on Windows, set the native sandbox mode to `elevated` in the `windows` table. Use `unelevated` only if you don't have administrator permissions or if elevated setup fails.
+
+```toml
+[windows]
+sandbox = "elevated"   # Recommended
+# sandbox = "unelevated" # Fallback if admin permissions/setup are unavailable
+
+```
+
+#### Web search mode
+
+Codex enables web search by default for local chats and serves results from a web search cache. The cache is an OpenAI-maintained index of web results, so cached mode returns pre-indexed results instead of fetching live pages. This reduces exposure to prompt injection from arbitrary live content, but you should still treat web results as untrusted. If you are using `--yolo` or another full access sandbox setting, web search defaults to live results. Choose a mode with `web_search`:
+
+- `"cached"` (default) serves results from the web search cache.
+- `"indexed"` permits external web access only when the search index gates the request.
+- `"live"` fetches the most recent data from the web (same as `--search`).
+- `"disabled"` turns off the web search tool.
+
+```toml
+web_search = "cached"  # default; serves results from the web search cache
+# web_search = "indexed" # gate external web access through the search index
+# web_search = "live"  # fetch the most recent data from the web (same as --search)
+# web_search = "disabled"
+
+```
+
+#### Reasoning effort
+
+Tune how much reasoning effort the model applies when supported.
+
+```toml
+model_reasoning_effort = "high"
+
+```
+
+#### Communication style
+
+Set a default communication style for supported models.
+
+```toml
+personality = "friendly" # or "pragmatic" or "none"
+
+```
+
+You can override this later in an active session with `/personality` or per thread/turn when using the app-server APIs.
+
+#### TUI keymap
+
+Customize terminal shortcuts under `tui.keymap`. Selected composer actions fall back to matching `tui.keymap.global` bindings; context-specific bindings take precedence when supported. An empty list unbinds the action.
+
+```toml
+[tui.keymap.global]
+open_transcript = "ctrl-t"
+
+[tui.keymap.composer]
+submit = ["enter", "ctrl-m"]
+
+[tui.keymap.chat]
+interrupt_turn = "f12"
+
+```
+
+#### Command environment
+
+Control which environment variables Codex forwards to spawned commands.
+
+```toml
+[shell_environment_policy]
+include_only = ["PATH", "HOME"]
+
+```
+
+#### Log directory
+
+Override where Codex writes local log files. Setting `log_dir` explicitly also
+enables the opt-in plaintext TUI log, `codex-tui.log`, in that directory.
+
+```toml
+log_dir = "/absolute/path/to/codex-logs"
+
+```
+
+For one-off runs, you can also set it from the CLI:
+
+```bash
+codex -c log_dir=./.codex-log
+
+```
+
+## Feature flags
+
+Use the `[features]` table in `config.toml` to toggle optional and experimental capabilities.
+
+### Common feature flags
+
+| Key | Default | Maturity | Description |
+| --- | --- | --- | --- |
+| `apps` | true | Stable | Enable app (connector) integrations |
+| `goals` | true | Stable | Enable persisted goals and automatic continuation |
+| `hooks` | true | Stable | Enable lifecycle hooks from `hooks.json` or inline `[hooks]`. See Hooks. |
+| `fast_mode` | true | Stable | Enable Fast mode selection and the `service_tier = "fast"` path |
+| `memories` | false | Experimental | Enable Memories |
+| `multi_agent` | true | Stable | Enable subagent collaboration tools |
+| `personality` | true | Stable | Enable personality selection controls |
+| `remote_plugin` | true | Stable | Enable the remote plugin catalog |
+| `shell_snapshot` | true | Stable | Snapshot your shell environment to speed up repeated commands |
+| `shell_tool` | true | Stable | Enable the default `shell` tool |
+| `unified_exec` | `true` except Windows | Stable | Use the unified PTY-backed exec tool |
+| `web_search` | true | Deprecated | Legacy toggle; prefer the top-level `web_search` setting |
+| `web_search_cached` | false | Deprecated | Legacy toggle that maps to `web_search = "cached"` when unset |
+| `web_search_request` | false | Deprecated | Legacy toggle that maps to `web_search = "live"` when unset |
+
+This table lists common user-facing flags, not every internal or
+under-development feature. The Maturity column uses labels such as
+Experimental, Beta, and Stable. See Feature
+Maturity for how to interpret these labels.
+
+Omit feature keys to keep their defaults.
+
+For lifecycle hook configuration, see Hooks.
+
+### Enabling features
+
+- In `config.toml`, add `feature_name = true` under `[features]`.
+- From the CLI, run `codex --enable feature_name`.
+- To enable more than one feature, run `codex --enable feature_a --enable feature_b`.
+- To disable a feature, set the key to `false` in `config.toml`.
+
+# Subagents | ChatGPT Learn
+URL: https://developers.openai.com/codex/multi-agent
+
+Subagents | ChatGPT Learn 
+
+# Subagents 
+
+Use subagents in ChatGPT and Codex, and configure custom Codex agents
+
+ChatGPT Work and Codex can run subagent workflows by spawning specialized agents in parallel and then collecting their results in one response. This can be particularly helpful for complex tasks that are highly parallel, such as codebase exploration or implementing a multi-step feature plan.
+
+In local Codex clients, you can also define custom agents with different model configurations and instructions for different tasks.
+
+## Availability Copy link to Availability
+
+ChatGPT Work exposes subagent workflows and activity to eligible accounts.
+
+Current Codex releases enable subagent workflows by default. Subagent activity appears in the ChatGPT desktop app, Codex CLI, and the IDE extension.
+
+Because each subagent does its own model and tool work, subagent workflows consume more tokens than comparable single-agent runs.
+
+In ChatGPT Work, ask ChatGPT to delegate independent work to subagents. The agents run in ChatGPT’s hosted environment, and the chat shows their activity and results. At most intelligence levels, ask for delegation explicitly. With Ultra, ChatGPT can proactively delegate work when parallel agents would materially improve speed or quality.
+
+Ask Codex in an app chat to delegate independent parts of the work to subagents. Current local Codex releases delegate when you ask directly or when applicable `AGENTS.md` or skill instructions request it. The app surfaces each subagent thread so you can inspect its work and the summary returned to the main chat.
+
+Ask Codex in an interactive CLI session to use subagents. Codex can also follow applicable `AGENTS.md` or skill instructions that request delegation. Use `/subagents` to inspect and switch between agent threads while they run. The main thread collects the subagent results into its final response.
+
+Ask Codex in an IDE chat to delegate independent parts of the work to subagents. Codex can also follow applicable `AGENTS.md` or skill instructions that request delegation. When the background-agent UI is available, active subagents appear above the composer. Expand the panel to see their status, stop all active subagents, or open an individual subagent thread.
+
+## Why subagent workflows help Copy link to Why subagent workflows help
+
+Even with large context windows, models have limits. If you flood the main chat (where you’re defining requirements, constraints, and decisions) with noisy intermediate output such as exploration notes, test logs, stack traces, and command output, the session can become less reliable over time.
+
+This is often described as:
+
+- Context pollution: useful information gets buried under noisy intermediate output.
+- Context rot: performance degrades as the chat fills up with less relevant details.
+
+For background, see the Chroma writeup on context rot.
+
+Subagent workflows help by moving noisy work off the main thread:
+
+- Keep the main agent focused on requirements, decisions, and final outputs.
+- Run specialized subagents in parallel for exploration, tests, or log analysis.
+- Return summaries from subagents instead of raw intermediate output.
+
+They can also save time when the work can run independently in parallel, and they make larger-shaped tasks more tractable by breaking them into bounded pieces. For example, Codex can split analysis of a multi-million-token document into smaller problems and return distilled takeaways to the main thread.
+
+As a starting point, use parallel agents for read-heavy tasks such as exploration, tests, triage, and summarization. Be more careful with parallel write-heavy workflows, because agents editing code at once can create conflicts and increase coordination overhead.
+
+## Core terms Copy link to Core terms
+
+Codex uses a few related terms in subagent workflows:
+
+- Subagent workflow: A workflow where Codex runs parallel agents and combines their results.
+- Subagent: A delegated agent that Codex starts to handle a specific task.
+- Agent thread: The thread where a subagent does its work. Supported clients let you open these threads to inspect progress or results.
+
+## Triggering subagent workflows Copy link to Triggering subagent workflows
+
+At most intelligence levels, ask for subagents or parallel agent work directly. Ultra enables proactive delegation, so ChatGPT can delegate suitable independent work without a separate request.
+
+Ask for subagents or parallel agent work directly. Codex can also delegate when applicable project or skill instructions request it.
+
+In practice, manual triggering means using direct instructions such as “spawn two agents,” “delegate this work in parallel,” or “use one agent per point.” Subagent workflows consume more tokens than comparable single-agent runs because each subagent does its own model and tool work.
+
+A good subagent prompt should explain how to divide the work, whether Codex should wait for all agents before continuing, and what summary or output to return.
+
+```
+Review this branch with parallel subagents. Spawn one subagent for security risks, one for test gaps, and one for maintainability. Wait for all three, then summarize the findings by category with file references.
+```
+
+## Choosing models and reasoning Copy link to Choosing models and reasoning
+
+Different agents need different model and reasoning settings.
+
+In ChatGPT Work, choose a model and an intelligence level from the composer. Available intelligence levels can include Light, Medium, High, Extra High, and Max, depending on the selected model. Ultra is available only to eligible accounts and supported models. It uses maximum reasoning and lets ChatGPT proactively delegate suitable work to subagents.
+
+At other intelligence levels, ask for subagents explicitly when you want work delegated in parallel.
+
+If you don’t configure a subagent model or `model_reasoning_effort`, the subagent inherits the parent agent’s model and reasoning effort. If an explicit spawn request or an `[agents]` default selects a model without an explicit or configured reasoning effort, the subagent uses that model’s default reasoning effort. To balance intelligence, speed, and price for each task, request a specific model or reasoning effort in your prompt, configure `[agents]` defaults in `config.toml`, or set `model` and `model_reasoning_effort` directly in the custom agent file. For example, use `gpt-6-luna` for fast scans or a higher-effort `gpt-6.1-sol` configuration for more demanding reasoning.
+
+For most tasks in Codex, start with `gpt-6.1-sol` when your signed-in account or workspace has access. Otherwise, choose a model available to you. Use `gpt-6-luna` when you want a faster, lower-cost option for lighter subagent work.
+
+### Model choice Copy link to Model choice
+
+- `gpt-6.1-sol`: Start here for demanding agents. Use it for ambiguous, multi-step work that needs planning, tool use, validation, and follow-through across a larger context.
+- `gpt-6-luna`: Use for fast, narrowly scoped agents handling clear, repeatable, or high-volume work.
+
+### Reasoning effort (`model_reasoning_effort`) Copy link to Reasoning effort (model_reasoning_effort)
+
+For GPT-6.1 Sol, use a reasoning effort supported by your client and selected model. For explicit model settings, start with `high` for GPT-6 Luna or `low` for GPT-6 Astra. Adjust for the task using a level the selected model supports.
+
+- `ultra`: Use for the deepest reasoning when the selected model supports it.
+- `max` and `xhigh`: Use for especially demanding reasoning when the selected model supports these levels.
+- `high`: Use when an agent needs to trace complex logic, check assumptions, or work through edge cases (for example, reviewer or security-focused agents).
+- `medium`: Balances speed and depth.
+- `low`: Use when the task is straightforward and speed matters most.
+
+Higher reasoning effort increases response time and token usage, but it can improve quality for complex work. For details, see Models, Config basics, and Configuration Reference.
+
+## Orchestration and thread controls Copy link to Orchestration and thread controls
+
+ChatGPT or Codex handles orchestration across agents, including spawning new subagents, routing follow-up instructions, waiting for results, and closing agent threads.
+
+When many agents are running, Codex waits until all requested results are available, then returns a consolidated response.
+
+At most intelligence levels, ChatGPT spawns agents after a direct request. With Ultra, ChatGPT can also delegate proactively when parallel work is useful.
+
+Current local Codex releases spawn agents after a direct request or applicable project or skill instruction.
+
+To see it in action, try the following prompt on your project:
+
+```
+I would like to review the following points on the current PR (this branch vs main). Spawn one agent per point, wait for all of them, and summarize the result for each point.
+1. Security issue
+2. Code quality
+3. Bugs
+4. Race
+5. Test flakiness
+6. Maintainability of the code
+```
+
+## Managing subagents Copy link to Managing subagents
+
+- Open a subagent thread from the activity shown in the main thread to inspect its work.
+- Ask Codex directly to steer a running subagent, stop it, or close completed subagent threads.
+
+Report checklist Presentation checklist started working
+
+## Active
+
+No active subagents
+
+## Done · 3
+
+- Model api audit 2m
+
+Audit complete; no endpoint compatibility issues were found.
+- Package audit 3m
+
+Safest workflow is a focused dependency update.
+- Landing audit 4m
+
+Audit complete; no final layout blockers remain.
+
+- Use `/subagents` in the CLI to switch between active agent threads and inspect the ongoing thread.
+- Ask Codex directly to steer a running subagent, stop it, or close completed agent threads.
+
+- When the background-agent panel is available, expand it to inspect status, stop active subagents, or open a subagent thread.
+- Ask Codex directly to steer a running subagent, stop it, or close completed subagent threads.
+
+## Approvals and sandbox controls Copy link to Approvals and sandbox controls
+
+Subagents inherit your current sandbox policy.
+
+ChatGPT Work runs subagents in its hosted environment and doesn’t expose a local Codex sandbox or approval-mode control. Subagents use the tools available to the parent chat. Website and connector permissions remain tool-specific.
+
+Subagents inherit the permission mode selected beneath the composer. Choose the permission mode for the parent turn before you ask Codex to delegate work.
+
+In interactive CLI sessions, approval requests can surface from inactive agent threads even while you are looking at the main thread. The approval overlay shows the source thread label, and you can press `o` to open that thread before you approve, reject, or answer the request.
+
+In non-interactive flows, or whenever a run can’t surface a fresh approval, an action that needs new approval fails and Codex surfaces the error back to the parent workflow.
+
+Subagents inherit the parent turn’s current sandbox and approval settings, including changes made with `/permissions` or `--yolo`. A custom agent file can’t replace those settings.
+
+Subagents inherit the permission mode selected beneath the composer. Choose the permission mode for the parent turn before you ask Codex to delegate work.
+
+Set sandbox and approval controls on the parent session. Custom agent instructions can ask an agent to avoid edits, but they don’t create a separate read-only sandbox.
+
+## Custom agents Copy link to Custom agents
+
+Codex ships with built-in agents:
+
+- `default`: general-purpose fallback agent.
+- `worker`: execution-focused agent for implementation and fixes.
+- `explorer`: read-heavy codebase exploration agent.
+
+To define your own custom agents, add standalone TOML files under `~/.codex/agents/` for personal agents or `.codex/agents/` for project-scoped agents.
+
+Each file defines one custom agent. Custom agents can change model settings and instructions or disable supported capabilities. They inherit the parent’s permissions, provider, and MCP servers; a custom agent file can’t override those settings.
+
+Every standalone custom agent file must define:
+
+- `name`
+- `description`
+- `developer_instructions`
+
+If a custom agent file sets `model` or `model_reasoning_effort`, the value in the file takes precedence. Before applying the file, Codex resolves each setting from an explicit spawn value, then the corresponding `[agents]` default, then the parent’s value. If an explicit spawn request or an `[agents]` default selects a model and neither supplies a reasoning effort, Codex uses that model’s default effort. A custom agent file that sets only `model` preserves this previously resolved effort. Set `model_reasoning_effort` in the file too if the selected model doesn’t support that effort or you want a different one. Skills inherit from the parent, and a custom agent can disable individual skills with `skills.config`.
+
+### Global settings Copy link to Global settings
+
+Global subagent settings still live under `[agents]` in your configuration.
+
+| Field | Type | Required | Purpose |
+| --- | --- | --- | --- |
+| `agents.enabled` | boolean | No | Enable or disable multi-agent tools. |
+| `agents.max_concurrent_threads_per_session` | number | No | Cap concurrently open spawned-agent threads, excluding the primary. |
+| `agents.default_subagent_model` | string | No | Set the default model for spawned agents. |
+| `agents.default_subagent_reasoning_effort` | string | No | Set the default reasoning effort for spawned agents. |
+| `agents.interrupt_message` | boolean | No | Record a model-visible message when an agent turn is interrupted. |
+
+Notes:
+
+- `agents.enabled` defaults to `true`. Set it to `false` to disable multi-agent tools.
+- When you leave `agents.max_concurrent_threads_per_session` unset, Codex chooses the default. Existing configurations can keep using `agents.max_threads` as a legacy alias.
+- Explicit spawn values override `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
+- `agents.interrupt_message` defaults to `true`. Set it to `false` to omit the model-visible interruption message from the agent’s context.
+- If a custom agent name matches a built-in agent such as `explorer`, your custom agent takes precedence.
+
+### Custom agent file schema Copy link to Custom agent file schema
+
+| Field | Type | Required | Purpose |
+| --- | --- | --- | --- |
+| `name` | string | Yes | Agent name Codex uses when spawning or referring to this agent. |
+| `description` | string | Yes | Human-facing guidance for when Codex should use this agent. |
+| `developer_instructions` | string | Yes | Core instructions that define the agent’s behavior. |
+
+Use `model`, `model_reasoning_effort`, `model_reasoning_summary`, and `model_verbosity` to customize model behavior. See the configuration reference for their accepted values.
+
+To reduce a custom agent’s capabilities, set supported feature keys to `false`: `features.shell_tool`, `features.apps`, `features.plugins`, `features.memories`, or `features.request_permissions_tool`. Disable individual skills with `skills.config` or bundled skills with `skills.bundled.enabled = false`. Set `skills.include_instructions = false` to omit the automatic skills instructions block. Managed requirements still apply.
+
+Other session settings, including `sandbox_mode`, `approval_policy`, `model_provider`, and `mcp_servers`, don’t override the parent configuration when placed in a custom agent file. The service tier also follows the root session’s preference. Configure MCP servers in the parent session so the agent can use them.
+
+Codex identifies the custom agent by its `name` field. Matching the filename to the agent name is the simplest convention, but the `name` field is the source of truth.
+
+### Example custom agents Copy link to Example custom agents
+
+The best custom agents are narrow and opinionated. Give each one clear job, a tool surface that matches that job, and instructions that keep it from drifting into adjacent work.
+
+The examples use GPT-6.1 Sol where your signed-in account or workspace has access. If it isn’t available, choose a model you can use.
+
+#### Example 1: PR review Copy link to Example 1: PR review
+
+This pattern splits review across three focused custom agents:
+
+- `pr_explorer` maps the codebase and gathers evidence.
+- `reviewer` looks for correctness, security, and test risks.
+- `docs_researcher` checks framework or API documentation through a dedicated MCP server.
+
+Project config (`.codex/config.toml`):
+
+```
+[agents]
+max_concurrent_threads_per_session = 8
+
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+```
+
+`.codex/agents/pr-explorer.toml`:
+
+```
+name = "pr_explorer"
+description = "Read-only codebase explorer for gathering evidence before changes are proposed."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Stay in exploration mode.
+Do not edit files.
+Trace the real execution path, cite files and symbols, and avoid proposing fixes unless the parent agent asks for them.
+Prefer fast search and targeted file reads over broad scans.
+"""
+```
+
+`.codex/agents/reviewer.toml`:
+
+```
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10name = "reviewer"
+description = "PR reviewer focused on correctness, security, and missing tests."
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Review code like an owner.
+Do not edit files.
+Prioritize correctness, security, behavior regressions, and missing test coverage.
+Lead with concrete findings, include reproduction steps when possible, and avoid style-only comments unless they hide a real bug.
+"""
+```
+
+`.codex/agents/docs-researcher.toml`:
+
+```
+name = "docs_researcher"
+description = "Documentation specialist that uses the docs MCP server to verify APIs and framework behavior."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Use the docs MCP server to confirm APIs, options, and version-specific behavior.
+Return concise answers with links or exact references when available.
+Do not make code changes.
+"""
+```
+
+This setup works well for prompts like:
+
+```
+Review this branch against main. Have pr_explorer map the affected code paths, reviewer find real risks, and docs_researcher verify the framework APIs that the patch relies on.
+```
+
+#### Example 2: Frontend integration debugging Copy link to Example 2: Frontend integration debugging
+
+This pattern is useful for UI regressions, flaky browser flows, or integration bugs that cross application code and the running product.
+
+Project config (`.codex/config.toml`):
+
+```
+[agents]
+max_concurrent_threads_per_session = 6
+
+[mcp_servers.chrome_devtools]
+url = "http://localhost:3000/mcp"
+startup_timeout_sec = 20
+```
+
+`.codex/agents/code-mapper.toml`:
+
+```
+name = "code_mapper"
+description = "Read-only codebase explorer for locating the relevant frontend and backend code paths."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Map the code that owns the failing UI flow.
+Do not edit files.
+Identify entry points, state transitions, and likely files before the worker starts editing.
+"""
+```
+
+`.codex/agents/browser-debugger.toml`:
+
+```
+1
+2
+3
+4
+5
+6
+7
+8
+9name = "browser_debugger"
+description = "UI debugger that uses browser tooling to reproduce issues and capture evidence."
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Reproduce the issue in the browser, capture exact steps, and report what the UI actually does.
+Use browser tooling for screenshots, console output, and network evidence.
+Do not edit application code.
+"""
+```
+
+`.codex/agents/ui-fixer.toml`:
+
+```
+name = "ui_fixer"
+description = "Implementation-focused agent for small, targeted fixes after the issue is understood."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Own the fix once the issue is reproduced.
+Make the smallest defensible change, keep unrelated files untouched, and validate only the behavior you changed.
+"""
+
+[[skills.config]]
+path = "/Users/me/.agents/skills/docs-editor/SKILL.md"
+enabled = false
+```
+
+This setup works well for prompts like:
+
+```
+Investigate why the settings modal fails to save. Have browser_debugger reproduce it, code_mapper trace the responsible code path, and ui_fixer implement the smallest fix once the failure mode is clear.
+```
+
+# Hooks | ChatGPT Learn
+URL: https://developers.openai.com/codex/hooks
+
+# Hooks
+
+Hooks are an extensibility framework for Codex. They allow
+you to inject your own scripts into the agentic loop, enabling features such as:
+
+- Send the chat to a custom logging/analytics engine
+- Scan your team's prompts to block accidentally pasting API keys
+- Summarize chats to create persistent memories automatically
+- Run a custom validation check when a chat turn stops, enforcing standards
+- Customize prompting when in a certain directory
+
+Runtime behavior to keep in mind:
+
+- Matching hooks from multiple files all run.
+- Multiple matching command hooks for the same event are launched concurrently,
+so one hook can't prevent another matching hook from starting.
+- Non-managed command hooks must be reviewed and trusted before they run.
+
+Hooks run at different points in a conversation:
+
+| When | Hooks |
+| --- | --- |
+| During a turn | `PreToolUse`, `PermissionRequest`, `PostToolUse`, `PreCompact`, `PostCompact`, `UserPromptSubmit`, `SubagentStop`, `Stop` |
+| When a session or subagent starts | `SessionStart`, `SubagentStart` |
+| When the main thread ends | `SessionEnd` (doesn't run for subagents) |
+
+## Where Codex looks for hooks
+
+Codex discovers hooks next to active config layers in either of these forms:
+
+- `hooks.json`
+- inline `[hooks]` tables inside `config.toml`
+
+Installed plugins can also bundle lifecycle config through their plugin
+manifest or a default `hooks/hooks.json` file. See Build
+plugins for the
+plugin packaging rules.
+
+In practice, the four most useful locations are:
+
+- `~/.codex/hooks.json`
+- `~/.codex/config.toml`
+- ` /.codex/hooks.json`
+- ` /.codex/config.toml`
+
+If more than one hook source exists, Codex loads all matching hooks.
+Higher-precedence config layers don't replace lower-precedence hooks.
+If a single layer contains both `hooks.json` and inline `[hooks]`, Codex
+merges them and warns at startup. Prefer one representation per layer.
+
+Codex can also discover hooks bundled with enabled plugins. Plugin-bundled
+hooks load alongside other hook sources and use the same trust-review flow as
+other non-managed hooks.
+
+Project-local hooks load only when the project `.codex/` layer is trusted. In
+untrusted projects, Codex still loads user and system hooks from their own
+active config layers.
+
+## Review and trust hooks
+
+Codex lists configured hooks before deciding which ones can run. Before a
+non-managed command hook can run, Codex requires you to review and trust the
+exact hook definition. Codex records trust against the hook's current hash, so
+new or changed hooks are marked for review and skipped until trusted.
+
+Use `/hooks` in the CLI to inspect hook sources, review new or changed hooks,
+trust hooks, or disable individual non-managed hooks. If hooks need review at
+startup, Codex prints a warning that tells you to open `/hooks`.
+
+Managed hooks from system, MDM, cloud, or `requirements.toml` sources are marked
+as managed, trusted by policy, and can't be disabled from the user hook browser.
+
+For one-off automation that already vets hook sources outside Codex, pass
+`--dangerously-bypass-hook-trust` to run enabled hooks without requiring
+persisted hook trust for that invocation.
+
+## Config shape
+
+Hooks are organized in three levels:
+
+- A hook event such as `PreToolUse`, `PostToolUse`, `PreCompact`,
+`SubagentStart`, or `Stop`
+- A matcher group that decides when that event matches
+- One or more hook handlers that run when the matcher group matches
+
+```json
+{
+  "description": "Optional lifecycle hooks for this workspace.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.codex/hooks/session_start.py",
+            "statusMessage": "Loading session notes"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.codex/hooks/session_end.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_use_policy.py\"",
+            "statusMessage": "Checking Bash command"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/permission_request.py\"",
+            "statusMessage": "Checking approval request"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/post_tool_use_review.py\"",
+            "statusMessage": "Reviewing Bash output"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/user_prompt_submit_data_flywheel.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/stop_continue.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
+
+```
+
+Notes:
+
+- `description` is optional top-level metadata for a `hooks.json` file. It
+doesn't change which hooks run.
+- `timeout` is in seconds.
+- If `timeout` is omitted, Codex uses `600` seconds for most hooks.`SessionEnd` uses `1` second by default and supports up to `3` seconds.
+- `statusMessage` is optional.
+- `commandWindows` is an optional Windows-only command override. In TOML, use
+`command_windows` or `commandWindows`.
+- The `async` option is parsed, but asynchronous command hooks aren't supported
+yet.
+- Only `type: "command"` handlers run today. `prompt` and `agent` handlers are
+parsed but skipped.
+- Commands run with the session `cwd` as their working directory.
+- For repo-local hooks, prefer resolving from the git root instead of using a
+relative path such as `.codex/hooks/...`. Codex may be started from a
+subdirectory, and a git-root-based path keeps the hook location stable.
+
+Equivalent inline TOML in `config.toml`:
+
+```toml
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '/usr/bin/python3 "$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_use_policy.py"'
+timeout = 30
+statusMessage = "Checking Bash command"
+
+[[hooks.PostToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = '/usr/bin/python3 "$(git rev-parse --show-toplevel)/.codex/hooks/post_tool_use_review.py"'
+timeout = 30
+statusMessage = "Reviewing Bash output"
+
+```
+
+## Turn hooks off
+
+Hooks are enabled by default. To turn them off in `config.toml`, set:
+
+```toml
+[features]
+hooks = false
+
+```
+
+Use `hooks` as the canonical feature key. `codex_hooks` still works as a
+deprecated alias. Admins can force hooks off the same way in
+`requirements.toml` with `[features].hooks = false`.
+
+## Managed hooks from `requirements.toml`
+
+Enterprise-managed requirements can also define hooks inline under `[hooks]`.
+This is useful when admins want to enforce the hook configuration while
+delivering the actual scripts through MDM or another device-management system.
+To enforce managed hooks even for users who disabled hooks locally, pin
+`[features].hooks = true` in `requirements.toml` alongside `[hooks]`. To ignore
+user, project, session, and plugin hooks while still allowing administrator
+managed hooks, set `allow_managed_hooks_only = true`.
+
+```toml
+allow_managed_hooks_only = true
+
+[features]
+hooks = true
+
+[hooks]
+managed_dir = "/enterprise/hooks"
+windows_managed_dir = 'C:\enterprise\hooks'
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "python3 /enterprise/hooks/pre_tool_use_policy.py"
+command_windows = 'py -3 C:\enterprise\hooks\pre_tool_use_policy.py'
+timeout = 30
+statusMessage = "Checking managed Bash command"
+
+```
+
+Notes for managed hooks:
+
+- `managed_dir` is used on macOS and Linux.
+- `windows_managed_dir` is used on Windows.
+- Codex doesn't distribute the scripts in `managed_dir`; your enterprise
+tooling must install and update them separately.
+- Managed hook commands should use absolute script paths under the configured
+managed directory.
+- `allow_managed_hooks_only = true` skips hooks from user, project, session, and
+plugin sources, but still loads managed hooks from `requirements.toml` and
+other managed config layers.
+
+## Plugin-bundled hooks
+
+When a plugin is enabled, Codex can load lifecycle hooks from that plugin
+alongside user, project, and managed hooks.
+
+By default, Codex looks for `hooks/hooks.json` inside the plugin root. A plugin
+manifest can override that default with a `hooks` entry in
+`.codex-plugin/plugin.json`. The manifest entry can be a `./`-prefixed path, an
+array of `./`-prefixed paths, an inline hooks object, or an array of inline
+hooks objects.
+
+```json
+{
+  "name": "repo-policy",
+  "hooks": "./hooks/hooks.json"
+}
+
+```
+
+Manifest hook paths are resolved relative to the plugin root and must stay
+inside that root. If a manifest defines `hooks`, Codex uses those manifest
+entries instead of the default `hooks/hooks.json`.
+
+Plugin hook commands receive these environment variables:
+
+- `PLUGIN_ROOT` is a Codex-specific extension that points to the installed
+plugin root.
+- `PLUGIN_DATA` is a Codex-specific extension that points to the plugin's
+writable data directory.
+- Codex also sets `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` for
+compatibility with existing plugin hooks.
+
+Plugin hooks use the same event schema as other hooks. Installing or enabling a
+plugin doesn't automatically trust its hooks; Codex skips plugin-bundled hooks
+until you review and trust the current hook definition.
+
+## Matcher patterns
+
+The `matcher` field is a regex string that filters when hooks fire. Use `"*"`,
+`""`, or omit `matcher` entirely to match every occurrence of a supported
+event.
+
+Only some current Codex events honor `matcher`:
+
+| Event | What `matcher` filters | Notes |
+| --- | --- | --- |
+| `PermissionRequest` | tool name | Support includes `Bash`, `apply_patch`*, and MCP tool names |
+| `PostToolUse` | tool name | See Tool coverage |
+| `PostCompact` | compaction trigger | Values are `manual` or `auto` |
+| `PreCompact` | compaction trigger | Values are `manual` or `auto` |
+| `PreToolUse` | tool name | See Tool coverage |
+| `SessionEnd` | end reason | Currently only `other` |
+| `SessionStart` | start source | Values are `startup`, `resume`, `clear`, and `compact` |
+| `SubagentStart` | subagent type | Values depend on the subagent that starts |
+| `SubagentStop` | subagent type | Values depend on the subagent that stops |
+| `UserPromptSubmit` | not supported | Any configured `matcher` is ignored for this event |
+| `Stop` | not supported | Any configured `matcher` is ignored for this event |
+
+*For `apply_patch`, `matcher` values can also use `Edit` or `Write`.
+
+Examples:
+
+- `Bash`
+- `^apply_patch$`
+- `Edit|Write`
+- `mcp__filesystem__read_file`
+- `mcp__filesystem__.*`
+- `startup|resume|clear|compact`
+- `manual|auto`
+
+### Tool coverage
+
+`PreToolUse` and `PostToolUse` can observe more than shell and MCP calls. Most
+local function tools use the same hook path, so you can match their tool name,
+inspect their JSON arguments, and, for `PreToolUse`, block or rewrite the call.
+
+| Tool path | `PreToolUse` | `PostToolUse` | Notes |
+| --- | --- | --- | --- |
+| Shell commands | Yes | Yes | Match as `Bash`. |
+| Unified exec (`exec_command`) | Yes | Yes | Match as `Bash`. A later `write_stdin` poll can deliver the original command's `PostToolUse` when that command finishes. |
+| `apply_patch` | Yes | Yes | Match as `apply_patch`, `Edit`, or `Write`. |
+| MCP tools | Yes | Yes | Match the MCP tool name, such as `mcp__filesystem__read_file`. |
+| Other local function tools | Yes | Yes | Match the function tool name, such as `update_plan`. `spawn_agent` also matches `Agent`. |
+| Hosted tools, such as `WebSearch` | No | No | These don't use the local function-tool hook path. |
+
+`write_stdin` is transport for an existing unified-exec session. It doesn't run
+`PreToolUse` again when it sends input or polls a command that already passed
+`PreToolUse`.
+
+Some specialized tool paths can opt out of the default hook path. Treat tool
+hooks as a useful guardrail, not a complete enforcement boundary.
+
+## Common input fields
+
+Every command hook receives one JSON object on `stdin`.
+
+These are the shared fields you will usually use:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `session_id` | `string` | Current Codex session id. Subagent hooks use the parent session id. |
+| `transcript_path` | `string | null` | Path to the session transcript file, if any |
+| `cwd` | `string` | Working directory for the session |
+| `hook_event_name` | `string` | Current hook event name |
+| `model` | `string` | Codex-specific extension. Active model slug |
+
+Turn-scoped hooks list `turn_id` as a Codex-specific extension in their
+event-specific tables.
+
+`SessionStart`, `PreToolUse`, `PermissionRequest`, `PostToolUse`,
+`UserPromptSubmit`, `SubagentStart`, `SubagentStop`, and `Stop` also include
+`permission_mode`, which describes the current permission mode as `default`,
+`acceptEdits`, `plan`, `dontAsk`, or `bypassPermissions`.
+
+`transcript_path` points to a chat transcript for convenience, but the
+transcript format isn't a stable interface for hooks and may change over time.
+
+If you need the full wire format, see Schemas.
+
+## Common output fields
+
+`SessionStart`, `PreCompact`, `PostCompact`, `UserPromptSubmit`,
+`SubagentStop`, and `Stop` support these shared JSON fields. `SubagentStart`
+accepts the same shape for `systemMessage` and hook-specific context, but
+`continue: false` doesn't stop the subagent:
+
+```json
+{
+  "continue": true,
+  "stopReason": "optional",
+  "systemMessage": "optional",
+  "suppressOutput": false
+}
+
+```
+
+| Field | Effect |
+| --- | --- |
+| `continue` | If `false`, marks that hook run as stopped |
+| `stopReason` | Recorded as the reason for stopping |
+| `systemMessage` | Surfaced as a warning in the UI or event stream |
+| `suppressOutput` | Parsed today but not yet implemented |
+
+Exit `0` with no output is treated as success and Codex continues.
+
+`PreToolUse` and `PermissionRequest` support `systemMessage`, but `continue`,
+`stopReason`, and `suppressOutput` aren't currently supported for those events.
+If a `PreToolUse` hook returns one of those unsupported fields, Codex marks
+that hook run as failed, reports the error, and continues the tool call.
+
+`PostToolUse` supports `systemMessage`, `continue: false`, and `stopReason`.
+`suppressOutput` is parsed but not currently supported for that event.
+
+### Large hook output
+
+Codex limits each model-visible hook-output message to roughly 2,500 tokens.
+If a hook returns more, Codex saves the full text under
+`<temp_dir>/hook_outputs/<session_id>/.txt` and gives the model a
+head-and-tail preview with the saved-file path. If the file can't be written,
+the model still receives a truncated preview.
+
+This applies to additional context from `SessionStart`, `SubagentStart`,
+`PreToolUse`, `PostToolUse`, and `UserPromptSubmit`, feedback from
+`PostToolUse`, and continuation prompts from `Stop` and `SubagentStop`. The
+limit applies to each additional-context entry or continuation prompt. For
+`PostToolUse` feedback, Codex combines feedback from all matching hooks and
+applies the limit to the combined message.
+
+Because oversized output can be written to disk, avoid returning secrets or
+other sensitive data in hook output.
+
+## Hooks
+
+### SessionStart
+
+`matcher` is applied to `source` for this event.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `source` | `string` | How the session started: `startup`, `resume`, `clear`, or `compact` |
+
+Plain text on `stdout` is added as extra developer context.
+
+JSON on `stdout` supports Common output fields and this
+hook-specific shape:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "Load the workspace conventions before editing."
+  }
+}
+
+```
+
+That `additionalContext` text is added as extra developer context.
+
+### SessionEnd
+
+`SessionEnd` lets you run a command when a session ends, such as saving final
+notes or cleaning up files. It runs for the main thread when you archive or
+delete a conversation that's still open, when Codex closes normally, or after a
+conversation has been idle and isn't open in any connected client for 30
+minutes. It won't run for subagents.
+
+Switching away from a conversation or calling `thread/unsubscribe` doesn't end
+the session right away, so it won't immediately run `SessionEnd`. Your hook can
+still read the session transcript while it runs.
+
+`matcher` filters `reason` for this event. For now, `reason` is always `other`.
+You can omit `matcher` or use `other` to run on every `SessionEnd` event.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `reason` | `string` | Why the session ended: `other` |
+
+For example, a `SessionEnd` command receives:
+
+```json
+{
+  "session_id": "thr_123",
+  "transcript_path": "/workspace/.codex/rollout.jsonl",
+  "cwd": "/workspace",
+  "hook_event_name": "SessionEnd",
+  "reason": "other"
+}
+
+```
+
+`SessionEnd` hooks are advisory. Their output won't steer Codex or keep the
+thread open. If a command times out or exits with an error, Codex reports it as
+a hook failure.
+
+### SubagentStart
+
+`matcher` is applied to `agent_type` for this event.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `agent_id` | `string` | Identifier for the subagent |
+| `agent_type` | `string` | Subagent type or profile |
+| `permission_mode` | `string` | Current permission mode |
+
+Plain text on `stdout` is added as extra developer context for the subagent.
+
+JSON on `stdout` supports `systemMessage` and this hook-specific shape:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SubagentStart",
+    "additionalContext": "Review the repository test conventions first."
+  }
+}
+
+```
+
+That `additionalContext` text is added as extra developer context for the
+subagent. `continue: false` is parsed for compatibility, but it doesn't stop the
+subagent from starting.
+
+### PreToolUse
+
+`PreToolUse` can intercept Bash, file edits performed through `apply_patch`,
+MCP tool calls, and other local function tools. See Tool
+coverage for the supported paths and exceptions.
+
+`matcher` is applied to `tool_name` and matcher aliases. For file edits through
+`apply_patch`, `matcher` values can use `apply_patch`, `Edit`, or `Write`; hook input
+still reports `tool_name: "apply_patch"`.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `tool_name` | `string` | Canonical hook tool name, such as `Bash`, `apply_patch`, or an MCP name like `mcp__fs__read` |
+| `tool_use_id` | `string` | Tool-call id for this invocation |
+| `tool_input` | `JSON value` | Tool-specific input. `Bash` and `apply_patch` use `tool_input.command`. MCP and other local function tools send their arguments. |
+
+Plain text on `stdout` is ignored.
+
+JSON on `stdout` can use `systemMessage`. To deny a supported tool call, return
+this hook-specific shape:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Destructive command blocked by hook."
+  }
+}
+
+```
+
+Codex also accepts this older block shape:
+
+```json
+{
+  "decision": "block",
+  "reason": "Destructive command blocked by hook."
+}
+
+```
+
+You can also use exit code `2` and write the blocking reason to `stderr`.
+
+To add model-visible context without blocking, return
+`hookSpecificOutput.additionalContext`:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "additionalContext": "The pending command touches generated files."
+  }
+}
+
+```
+
+To rewrite a supported tool call without blocking, return
+`permissionDecision: "allow"` with `updatedInput`:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "allow",
+    "updatedInput": {
+      "command": "echo rewritten"
+    }
+  }
+}
+
+```
+
+For Bash commands and `apply_patch`, `updatedInput` must include a string
+`command` field. For MCP and other local function tools, `updatedInput` is the
+replacement arguments object. Return `updatedInput` only with
+`permissionDecision: "allow"`; other `updatedInput` shapes are reported as
+errors.
+
+`permissionDecision: "ask"`, legacy `decision: "approve"`, `continue: false`,
+`stopReason`, and `suppressOutput` are parsed but not supported yet. Codex marks
+the hook run as failed, reports the error, and continues the tool call.
+
+### PermissionRequest
+
+`PermissionRequest` runs when Codex is about to ask for approval, such as a
+shell escalation or managed-network approval. It can allow the request, deny
+the request, or decline to decide and let the normal approval prompt continue.
+It doesn't run for commands that don't need approval.
+
+`matcher` is applied to `tool_name` and matcher aliases. Current canonical
+values include `Bash`, `apply_patch`, and MCP tool names such as
+`mcp__server__tool`; `apply_patch` also matches `Edit` and `Write`.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `tool_name` | `string` | Canonical hook tool name, such as `Bash`, `apply_patch`, or an MCP name like `mcp__fs__read` |
+| `tool_input` | `JSON value` | Tool-specific input. `Bash` and `apply_patch` use `tool_input.command` while MCP tools send all the arguments. |
+| `tool_input.description` | `string | null` | Human-readable approval reason, when Codex has one |
+
+Plain text on `stdout` is ignored.
+
+Some tool inputs may include a human-readable description, but don't rely on a
+`tool_input.description` field for every tool.
+
+To approve the request, return:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PermissionRequest",
+    "decision": {
+      "behavior": "allow"
+    }
+  }
+}
+
+```
+
+To deny the request, return:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PermissionRequest",
+    "decision": {
+      "behavior": "deny",
+      "message": "Blocked by repository policy."
+    }
+  }
+}
+
+```
+
+If multiple matching hooks return decisions, any `deny` wins. Otherwise, an
+`allow` lets the request proceed without surfacing the approval prompt. If no
+matching hook decides, Codex uses the normal approval flow.
+
+Don't return `updatedInput`, `updatedPermissions`, or `interrupt` for
+`PermissionRequest`; those fields are reserved for future behavior and fail
+closed today.
+
+### PostToolUse
+
+`PostToolUse` runs after supported tools produce output, including Bash,
+`apply_patch`, MCP tool calls, and other local function tools. For Bash, it
+also runs after commands that exit with a non-zero status. It can't undo side
+effects from a tool that already ran. See Tool coverage for
+the supported paths and exceptions.
+
+`matcher` is applied to `tool_name` and matcher aliases. For file edits through
+`apply_patch`, `matcher` values can use `apply_patch`, `Edit`, or `Write`; hook input
+still reports `tool_name: "apply_patch"`.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `tool_name` | `string` | Canonical hook tool name, such as `Bash`, `apply_patch`, or an MCP name like `mcp__fs__read` |
+| `tool_use_id` | `string` | Tool-call id for this invocation |
+| `tool_input` | `JSON value` | Tool-specific input. `Bash` and `apply_patch` use `tool_input.command`. MCP and other local function tools send their arguments. |
+| `tool_response` | `JSON value` | Tool-specific output. MCP tools send the MCP call result. Other local function tools normally send their model-facing output. |
+
+Plain text on `stdout` is ignored.
+
+JSON on `stdout` can use `systemMessage` and this hook-specific shape:
+
+```json
+{
+  "decision": "block",
+  "reason": "The Bash output needs review before continuing.",
+  "hookSpecificOutput": {
+    "hookEventName": "PostToolUse",
+    "additionalContext": "The command updated generated files."
+  }
+}
+
+```
+
+That `additionalContext` text is added as extra developer context.
+
+For this event, `decision: "block"` doesn't undo the completed Bash command.
+Instead, Codex records the feedback, replaces the tool result with that
+feedback, and continues the model from the hook-provided message.
+
+You can also use exit code `2` and write the feedback reason to `stderr`.
+
+To stop normal processing of the original tool result after the command has
+already run, return `continue: false`. Codex will replace the tool result with
+your feedback or stop text and continue from there.
+
+`updatedMCPToolOutput` and `suppressOutput` are parsed but not supported yet.
+Codex marks the hook run as failed, reports the error, and continues normal
+processing of the tool result.
+
+#### Tool calls from code mode
+
+When a model uses code mode to call a tool from JavaScript, hook decisions apply
+to that nested call. `PreToolUse` can stop the tool before it runs or rewrite
+its input. A blocking `PostToolUse` can't undo the tool's side effects, but it
+can keep the original result from reaching the running script.
+
+| Hook result | What code mode sees |
+| --- | --- |
+| `PreToolUse` blocks | The tool promise rejects before the tool runs. |
+| `PreToolUse` returns `updatedInput` | The tool runs with the rewritten input and the promise resolves with that result. |
+| `PostToolUse` returns `decision: "block"` or exits with code `2` | The tool runs, then the promise rejects with the hook reason. |
+| `PostToolUse` returns `continue: false` | Codex uses the hook feedback for the model-visible result, but doesn't reject the nested tool promise. |
+
+### PreCompact
+
+`PreCompact` runs before Codex compacts the chat. `matcher` is applied
+to `trigger`, whose values are `manual` and `auto`.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `trigger` | `string` | What triggered compaction: `manual` or `auto` |
+
+Plain text on `stdout` is ignored.
+
+JSON on `stdout` supports Common output fields. If a
+matching `PreCompact` hook returns `continue: false`, Codex stops before
+compacting.
+
+### PostCompact
+
+`PostCompact` runs after Codex compacts the chat. `matcher` is applied
+to `trigger`, whose values are `manual` and `auto`.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `trigger` | `string` | What triggered compaction: `manual` or `auto` |
+
+Plain text on `stdout` is ignored.
+
+JSON on `stdout` supports Common output fields. If a
+matching `PostCompact` hook returns `continue: false`, Codex stops after
+compacting.
+
+### UserPromptSubmit
+
+`matcher` isn't currently used for this event.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `prompt` | `string` | User prompt that's about to be sent |
+
+Plain text on `stdout` is added as extra developer context.
+
+JSON on `stdout` supports Common output fields and
+this hook-specific shape:
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "UserPromptSubmit",
+    "additionalContext": "Ask for a clearer reproduction before editing files."
+  }
+}
+
+```
+
+That `additionalContext` text is added as extra developer context.
+
+To block the prompt, return:
+
+```json
+{
+  "decision": "block",
+  "reason": "Ask for confirmation before doing that."
+}
+
+```
+
+You can also use exit code `2` and write the blocking reason to `stderr`.
+
+### SubagentStop
+
+`matcher` is applied to `agent_type` for this event.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `agent_id` | `string` | Identifier for the subagent |
+| `agent_type` | `string` | Subagent type or profile |
+| `agent_transcript_path` | `string | null` | Path to the subagent transcript file, if any |
+| `stop_hook_active` | `boolean` | Whether this subagent was already continued |
+| `last_assistant_message` | `string | null` | Latest subagent assistant message, if available |
+
+`SubagentStop` expects JSON on `stdout` when it exits `0`. Plain text output is
+invalid for this event.
+
+JSON on `stdout` supports Common output fields. To ask
+Codex to continue the subagent flow, return:
+
+```json
+{
+  "decision": "block",
+  "reason": "Run one more focused pass inside the subagent."
+}
+
+```
+
+You can also use exit code `2` and write the continuation reason to `stderr`.
+
+If any matching `SubagentStop` hook returns `continue: false`, that takes
+precedence over continuation decisions from other matching `SubagentStop`
+hooks.
+
+### Stop
+
+`matcher` isn't currently used for this event.
+
+Fields in addition to Common input fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `turn_id` | `string` | Codex-specific extension. Active Codex turn id |
+| `stop_hook_active` | `boolean` | Whether this turn was already continued by `Stop` |
+| `last_assistant_message` | `string | null` | Latest assistant message text, if available |
+
+`Stop` expects JSON
+
+# Connect Claude Code to tools via MCP
+URL: https://code.claude.com/docs/en/mcp
+
+> ## Documentation Index
+> 
+> Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Connect Claude Code to tools via MCP
+
+> Learn how to connect Claude Code to your tools with the Model Context Protocol.
+
+Claude Code can connect to hundreds of external tools and data sources through the Model Context Protocol (MCP), an open source standard for AI-tool integrations. MCP servers give Claude Code access to your tools, databases, and APIs.
+
+Connect a server when you find yourself copying data into chat from another tool, like an issue tracker or a monitoring dashboard. Once connected, Claude can read and act on that system directly instead of working from what you paste.
+
+If you're connecting your first server, start with the MCP quickstart for a step-by-step walkthrough. This page is the full reference.
+
+## What you can do with MCP
+
+With MCP servers connected, you can ask Claude Code to:
+
+- Implement features from issue trackers: "Add the feature described in JIRA issue ENG-4521 and create a PR on GitHub."
+- Analyze monitoring data: "Check Sentry and Statsig to check the usage of the feature described in ENG-4521."
+- Query databases: "Find emails of 10 random users who used feature ENG-4521, based on our PostgreSQL database."
+- Integrate designs: "Update our standard email template based on the new Figma designs that were posted in Slack"
+- Automate workflows: "Create Gmail drafts inviting these 10 users to a feedback session about the new feature."
+- React to external events: an MCP server can also act as a channel that pushes messages into your session, so Claude reacts to Telegram messages, Discord chats, or webhook events while you're away.
+
+## Find and build MCP servers
+
+Browse reviewed connectors in the Anthropic Directory. Directory connectors use the same MCP infrastructure as Claude Code, so you can add any remote server listed there with `claude mcp add`.
+
+> [!WARNING]
+> 
+> Verify you trust each server before connecting it. Servers that fetch external content can expose you to prompt injection risk.
+
+To build your own server, see the MCP server guide for protocol fundamentals and the Claude connector building docs for authentication, testing, and Directory submission.
+
+You can also have Claude scaffold a server for you with the official `mcp-server-dev` plugin.
+
+1. Install the plugin
+
+In the VS Code extension or the desktop app, follow Install a plugin instead of this step. In a terminal, start Claude Code by running `claude`, then enter this at its prompt:
+
+```
+/plugin install mcp-server-dev@claude-plugins-official
+
+```
+
+If the install fails, match the message Claude Code reports:
+
+- `Marketplace "claude-plugins-official" not found`: add the marketplace with `/plugin marketplace add anthropics/claude-plugins-official`, then retry the install.
+- `Plugin "" not found in marketplace "claude-plugins-official"`: your local copy of the marketplace catalog may be out of date. Refresh it with `/plugin marketplace update claude-plugins-official`, then retry the install. If the retry prints the same message, see Plugin not found in marketplace.
+
+If the install summary reports `Run /reload-plugins to apply.`, Claude Code then runs that reload for you. If the reload warns that your next message would re-read the conversation, run `/reload-plugins --force`.
+
+2. Run the build skill
+
+```
+/mcp-server-dev:build-mcp-server
+
+```
+
+Claude asks about your use case and scaffolds a remote HTTP or local stdio server.
+
+## Installing MCP servers
+
+MCP servers can be configured in several ways depending on your needs:
+
+### Option 1: Add a remote HTTP server
+
+HTTP servers are the recommended option for connecting to remote MCP servers. This is the most widely supported transport for cloud-based services.
+
+```bash
+# Basic syntax
+claude mcp add --transport http <name> <url>
+
+# Real example: Connect to Notion
+claude mcp add --transport http notion https://mcp.notion.com/mcp
+
+# Example with Bearer token
+claude mcp add --transport http secure-api https://api.example.com/mcp \
+  --header "Authorization: Bearer your-token"
+
+```
+
+When configuring MCP servers via JSON in `.mcp.json`, `~/.claude.json`, or `claude mcp add-json`, the `type` field accepts `streamable-http` as an alias for `http`. The MCP specification uses the name `streamable-http` for this transport, so configurations copied from server documentation work without modification.
+
+A JSON entry that has a `url` but no `type` is a configuration error, because Claude Code reads an entry with no `type` as a stdio server. Claude Code skips that server and reports `MCP server "" has a "url" but no "type"; add "type": "http" (or "sse" / "ws") to this entry`.
+
+Only an SDK host application, such as an Agent SDK application or the desktop app, can register an in-process `"type": "sdk"` server. Claude Code skips a `"type": "sdk"` entry in `.mcp.json`, `~/.claude.json`, or settings and reports `Skipped — MCP server "" declares type "sdk", which only an SDK host application can register`.
+
+> [!NOTE]
+> 
+> In `--output-format stream-json` runs, Claude Code also reports a skipped `--mcp-config` entry in the `system/init` event's `mcp_server_errors` field, so scripts can detect that the server never loaded.
+
+### Option 2: Add a remote SSE server
+
+> [!WARNING]
+> 
+> The SSE (Server-Sent Events) transport is deprecated. Use HTTP servers instead, where available.
+
+Some services still expose only an SSE endpoint. Add these with the same `claude mcp add --transport http ` command as an HTTP server. Claude Code tries the HTTP transport first and switches to SSE when the server doesn't accept it. The automatic switch requires Claude Code v2.1.265 or later.
+
+On an earlier version, or to connect over SSE directly, pass `--transport sse` instead:
+
+```bash
+# Basic syntax
+claude mcp add --transport sse <name> <url>
+
+# Real example: Connect to Asana
+claude mcp add --transport sse asana https://mcp.asana.com/sse
+
+# Example with authentication header
+claude mcp add --transport sse private-api https://api.company.com/sse \
+  --header "X-API-Key: your-key-here"
+
+```
+
+### Option 3: Add a local stdio server
+
+Stdio servers run as local processes on your machine. They're ideal for tools that need direct system access or custom scripts.
+
+Claude Code sets `CLAUDE_PROJECT_DIR` in the spawned server's environment to the project root, so your server can resolve project-relative paths without depending on the working directory. This is the same directory hooks receive in their `CLAUDE_PROJECT_DIR` variable. Read it from inside your server process, for example `process.env.CLAUDE_PROJECT_DIR` in Node or `os.environ["CLAUDE_PROJECT_DIR"]` in Python.
+
+`CLAUDE_PROJECT_DIR` is the stable project root and doesn't change when you add or remove working directories mid-session. A server that limits its own filesystem access to a set of allowed directories should implement the MCP `roots/list` request instead. Claude Code answers `roots/list` with the session's launch directory plus every additional working directory you've granted with `--add-dir`, `/add-dir`, or the `additionalDirectories` setting. Claude Code sends `notifications/roots/list_changed` when that set changes.
+
+This variable is set in the server's environment, not in Claude Code's own environment, so referencing it via `${VAR}` expansion in the `command` or `args` of a project-scoped `.mcp.json` entry or a local- or user-scoped server entry in `~/.claude.json` requires a default such as `${CLAUDE_PROJECT_DIR:-.}`. Plugin-provided MCP configurations substitute `${CLAUDE_PROJECT_DIR}` directly and don't need the default.
+
+```bash
+# Basic syntax
+claude mcp add [options] <name> -- <command> [args...]
+
+# Real example: Add Airtable server
+claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
+  -- npx -y airtable-mcp-server
+
+```
+
+> [!NOTE]
+> 
+> For stdio servers, the `--` (double dash) separates Claude's own options, such as `--transport`, `--env`, and `--scope`, from the command and arguments that run the server. Everything after `--` is passed to the server untouched.
+> 
+> For example:
+> 
+> - `claude mcp add --transport stdio myserver -- npx server` → runs `npx server`
+> - `claude mcp add --env KEY=value --transport stdio myserver -- python server.py --port 8080` → runs `python server.py --port 8080` with `KEY=value` in environment
+> 
+> Without `--`, Claude Code would try to parse the server's flags, like `--port` above, as its own options.
+> 
+> `--env` accepts multiple `KEY=value` pairs. If the server name comes directly after `--env`, the CLI reads the name as another pair and rejects it, so place at least one other option, such as `--transport stdio`, between `--env` and the server name.
+
+#### How Claude Code stops a stdio server
+
+When Claude Code disconnects a stdio server, for example when your session ends, it signals the server process and waits briefly for it to exit before forcing it to stop. If your server saves state or removes lock files at shutdown, handle the signal for your platform and finish within that time:
+
+- On macOS and Linux: Claude Code sends `SIGINT`, then `SIGTERM` if the process is still running 100 milliseconds later, then `SIGKILL` after a further 400 milliseconds.
+- On Windows: Claude Code closes the server's stdin, then ends the server's process tree if the process is still running 300 milliseconds later.
+
+Before v2.1.296, Claude Code on Windows ended the server's process tree at once, without closing stdin first or waiting.
+
+### Option 4: Add a remote WebSocket server
+
+WebSocket servers hold a persistent bidirectional connection, which suits remote MCP servers that push events to Claude unprompted. Use HTTP instead when your server only responds to requests, since HTTP supports OAuth and the `claude mcp add --transport` flag, while WebSocket supports neither.
+
+Configure WebSocket servers in `.mcp.json` or with `claude mcp add-json`:
+
+```bash
+claude mcp add-json events-server \
+  '{"type":"ws","url":"wss://mcp.example.com/socket","headers":{"Authorization":"Bearer YOUR_TOKEN"}}'
+
+```
+
+The `type: "ws"` entry accepts the same `url`, `headers`, `headersHelper`, `timeout`, and `alwaysLoad` fields as `http`. Authentication is header-only, so pass a static token in `headers` or generate one at connect time with `headersHelper`. The `claude mcp add --transport` flag doesn't accept `ws`.
+
+### Add a server from setup instructions written for another client
+
+MCP servers aren't specific to Claude Code, so a server's setup instructions may be written for Claude Desktop, Cursor, or another MCP client and give no `claude mcp add` command. To add the server anyway, look in those instructions for a URL, a launch command, or a JSON block:
+
+- A URL such as `https://mcp.example.com/mcp`: the server is remote.
+- A launch command such as `npx -y @example/mcp-server`: the server runs on your machine.
+- An `mcpServers` JSON block: configuration written for another client's settings file.
+
+Each is one of the inputs the four options in Installing MCP servers take. Find the shape you have below to turn it into the command Claude Code accepts. Each command writes to local scope unless you add `--scope project` or `--scope user`.
+
+#### Add a server from a URL
+
+A URL means the server is remote. For an `https://` endpoint, add it with `--transport http`, or follow Option 2 when the instructions say the endpoint uses SSE. For a `wss://` endpoint, use Option 4 instead, since `--transport` doesn't accept `ws`:
+
+```bash
+claude mcp add --transport http example https://mcp.example.com/mcp
+
+```
+
+If the instructions also give an API key or token header, pass it with `--header` as shown in Option 1.
+
+#### Add a server from an `npx`, `uvx`, or binary command
+
+A launch command means the server runs as a local stdio process. Put the whole command after `--`, so Claude Code passes flags such as `-y` to the command that starts the server instead of reading them as its own options. Pass any environment variables the instructions ask for with `--env`, after the server name and before `--`:
+
+```bash
+claude mcp add example --env API_KEY=your-key -- npx -y @example/mcp-server
+
+```
+
+Option 3 covers the `--` separator in full.
+
+#### Add a server from an `mcpServers` JSON block
+
+An `mcpServers` block written for another MCP client, such as Claude Desktop, uses the wrapper key and entry shape Claude Code reads. Pass `claude mcp add-json` the object inside `mcpServers`, not the wrapper. Two entries need a repair first:
+
+- A `url` with no `type`: add `"type": "http"`, `"type": "sse"`, or `"type": "ws"` to match the endpoint. Claude Code reads an entry with no `type` as a stdio server, so a `url` entry without a `type` fails.
+- A key with characters other than letters, numbers, hyphens, and underscores: pick a server name that uses only those characters. Otherwise the key is the server name.
+
+For example, this block:
+
+```json
+{
+  "mcpServers": {
+    "example": {
+      "command": "npx",
+      "args": ["-y", "@example/mcp-server"]
+    }
+  }
+}
+
+```
+
+becomes this command:
+
+```bash
+claude mcp add-json example '{"command":"npx","args":["-y","@example/mcp-server"]}'
+
+```
+
+Add MCP servers from JSON configuration covers shell escaping and the `--scope` flag for `add-json`. To share the server with your team instead, add `--scope project`, or add the entry under `mcpServers` in `.mcp.json` at your project root and commit it. Project scope covers how Claude Code loads and approves that file.
+
+Each `claude mcp add` and `claude mcp add-json` command prints an `Added ...` line on success. To check that Claude Code connected, run `claude mcp get `; Server status covers the statuses it shows and the approval step for `.mcp.json` servers.
+
+### Managing your servers
+
+Once configured, you can manage your MCP servers with these commands:
+
+```bash
+# List all configured servers
+claude mcp list
+
+# Get details for a specific server
+claude mcp get notion
+
+# Remove a server
+claude mcp remove notion
+
+# (within Claude Code) Check server status
+/mcp
+
+```
+
+When you remove a remote server, Claude Code also deletes the OAuth tokens and client registration it stored for that server. Claude Code doesn't revoke the tokens at the authorization server that issued them. To revoke the tokens where the authorization server supports revocation, run `claude mcp logout ` in your shell before `claude mcp remove `.
+
+#### Server status
+
+`claude mcp add` confirms a successful add by printing an `Added ...` line, which means the configuration was written. If the command prints a `was not saved` message instead, see MCP server was not saved or removed; for a `may not have been saved` message, see MCP server may not have been saved or removed.
+
+`claude mcp list` shows a health status next to each server it lists, such as `✔ Connected`, `! Needs authentication`, or `✘ Failed to connect`. A failure status means Claude Code couldn't connect to that server, not that the list command failed.
+
+The statuses in this list report a configuration decision rather than a connection attempt, so Claude Code prints them without connecting to the server:
+
+- `⏸ Pending approval (run `claude` to approve)`: a project-scoped server from `.mcp.json` that you haven't approved yet. Claude Code shows it in both `claude mcp list` and `claude mcp get `. Run `claude` interactively to review and approve it.
+- `✘ Rejected (see disabledMcpjsonServers in settings)`: a `.mcp.json` server that a `disabledMcpjsonServers` entry rejects. Claude Code shows it only in `claude mcp get `.
+- `⊘ Disabled for this project (re-enable via /mcp)`: a server that the project's `disabledMcpServers` list names. Claude Code shows it in both `claude mcp list` and `claude mcp get `. Turn the server back on from the `/mcp` panel.
+- `✘ Blocked by enterprise managed policy`: a server that one of your organization's policies refuses. Claude Code shows it in both `claude mcp list` and `claude mcp get `. A server blocked by an allowlist, a denylist, or another restriction in managed MCP configuration is hidden from both commands rather than shown with this status. Ask your administrator which policy blocks the server.
+
+#### Project server approvals and workspace trust
+
+`claude mcp list` and `claude mcp get` read `.mcp.json` approvals only from settings files that aren't checked into the repository until you trust the workspace by running `claude` in it and accepting the workspace trust dialog. A cloned repository can't approve its own servers: `enableAllProjectMcpServers` or `enabledMcpjsonServers` committed to the project's `.claude/settings.json` is ignored in an untrusted folder, and the server stays at `⏸ Pending approval` instead of being connected and health-checked.
+
+Approvals from these sources still apply in an untrusted folder:
+
+- your user `~/.claude/settings.json`
+- managed settings
+- settings passed with `--settings`
+
+Claude Code also applies approvals from an untracked `.claude/settings.local.json`, but it runs git to check whether the file is tracked, and it runs that check only in a trusted folder. In a folder you've never trusted, Claude Code waits for the trust dialog before applying the file's approvals, unless the folder is your own configuration home: your home directory, or a directory whose `.claude` you've set as `CLAUDE_CONFIG_DIR`. Before v2.1.207, Claude Code applied approvals from an untracked `.claude/settings.local.json` even in a folder you'd never trusted.
+
+A `disabledMcpjsonServers` entry in any settings file still rejects the server.
+
+#### Server status detail
+
+In `/mcp`, including a server's menu there, and in the `/plugin` manager, a remote HTTP or SSE server you've used before can show a `cached` status such as `cached 2h ago · connects on first use · 5 tools`. Claude Code loaded the server's tool list from its discovery cache, saved in a previous session, instead of connecting at startup, and Claude Code connects the server the first time Claude calls one of the server's tools. The tools are available from your first message, so you don't need to do anything. The discovery cache and its `cached` status require Claude Code v2.1.221 or later.
+
+The discovery cache is off by default unless a gradual rollout has enabled it for your account. Set `MCP_DISCOVERY_CACHE=1` to turn it on, or `0` to keep it off even when the rollout has enabled it. Before v2.1.238, the cache was on by default.
+
+When you select Disable or Clear authentication from a server's menu in `/mcp`, Claude Code also discards that server's cache entry. Reconnect discards it too on a connected or failed server; on a `cached` server, Reconnect connects the server now and keeps the entry. The next time Claude Code connects to the server after discarding the entry, it fetches the tool list from the server instead of from the cache.
+
+##### Connection failures and unconfigured servers
+
+When a server's status is `✘ Failed to connect`, `claude mcp list` appends the failure detail to that status line, and `claude mcp get ` shows it on an `Issue:` line. The detail is the HTTP status or error code, plus any error text the server returned. The server's detail view in `/mcp` includes the same server-reported text in its `Issue:` row.
+
+Claude Code redacts credential-like text from this detail and never includes the expanded server URL, which can carry secrets. Claude Code appends no detail to a `✘ Connection error` status, because the exception text it would print there can embed that URL.
+
+When you complete authentication from `/mcp` and the connection still fails with an HTTP status or a transport error code, Claude Code adds that code and the origin of the server's URL to the message it prints after the attempt. The origin is the scheme and host, plus the port when the URL names one, such as `https://mcp.example.com`.
+
+- The path and query never appear in that message.
+- For a server in the local, project, or user scope or in managed MCP configuration, the origin shows the host as written in that configuration, so a `${VAR}` reference in the host isn't expanded in the message.
+- For a failure with no status or error code, Claude Code shows the error text without the origin.
+
+A remote server whose configuration has an empty `url` shows as `not configured` in `/mcp`, in `claude mcp list`, and in the `/plugin` manager, and Claude Code doesn't attempt to connect to it. A plugin can include a placeholder entry like this for a connector you configure later, so Claude Code doesn't report it as an error or a setup issue. The server's detail view in `/mcp` reads `No URL configured for this server`; set the entry's `url` to connect it.
+
+#### Configuration warnings
+
+Claude Code warns about the configuration problems below. Each entry says what Claude Code checks and how to clear the warning:
+
+- Hidden whitespace: Claude Code warns when an MCP config value carries hidden leading or trailing whitespace, which often comes from pasting a token with a trailing newline. Claude Code checks `command`, `url`, each `args` entry, and the values and key names under `env` and `headers`. Claude Code shows the warning in `claude mcp list` output and in `/mcp`, naming the affected fields without echoing their values, for example `Leading or trailing whitespace in: headers.Authorization`. Claude Code doesn't trim the whitespace and uses the values exactly as written, so edit the configuration to remove it.
+- Same name in more than one scope: if you define the same server name in more than one scope with different endpoints, Claude Code warns about the conflict in `claude mcp list` output and in `/mcp`. Claude Code stores OAuth sign-ins per endpoint, so when you authenticate the definition that loads in one project, you still need to sign in separately in a project where a different definition loads. Keep the endpoint you want and remove the others with `claude mcp remove --scope `. In the warning, Claude Code quotes each scope's endpoint as written in your configuration, with `${VAR}` references unexpanded, so it never shows a resolved value such as an API key.
+- Reserved names: Claude Code reserves the names of its built-in servers, including `workspace`, `claude-in-chrome`, `computer-use`, `Claude Preview`, and `Claude Browser`. If your configuration defines a server with a reserved name, Claude Code skips it at load time and shows a warning asking you to rename it. `claude mcp add` rejects a reserved name with an error. `Claude Preview` and `Claude Browser` both name the built-in server that the Claude Code desktop app's preview pane uses.
+- Missing environment variable: if a `${VAR}` reference in a server's configuration names a variable that isn't set and has no `:-default`, Claude Code warns in `claude mcp list` output and in `/mcp`, naming the variable, and still loads the server with the `${VAR}` text unexpanded. Set the variable or add a `${VAR:-default}` fallback. In a remote server's `url` and `headers`, some credential variables read as empty instead, with no warning.
+
+#### Tool availability
+
+The `/mcp` panel shows the tool count next to each connected server and flags servers that advertise the tools capability but expose no tools.
+
+If your request needs tools from a server that is still connecting in the background, Claude waits for that server before continuing. How the wait happens depends on your configuration:
+
+- With tool search, the default: the wait happens inside the `ToolSearch` call.
+- Without tool search: Claude uses the `WaitForMcpServers` tool instead. Configurations without tool search include `ENABLE_TOOL_SEARCH=false` and a model earlier than Claude Opus 4.5, Claude Sonnet 4.5, and Claude Haiku 4.5 on Google Cloud's Agent Platform. For an `ANTHROPIC_BASE_URL` gateway, see Tool search through an LLM gateway.
+- On a Microsoft Foundry deployment hosted on Azure: Claude starts on the tool-search path rather than with `WaitForMcpServers`, since Claude Code discovers the deployment's server-side rejection only from the API. After Claude Code switches that deployment to upfront loading, tools from a server that finishes connecting become available on Claude's next request.
+
+With tool search enabled, when a server finishes connecting while Claude is working, Claude Code lists the server's tool names to Claude on its next request in the same turn. Claude can then search for and call those tools without waiting for your next message.
+
+After you resume a session, Claude can call a tool from the saved conversation while the tool's MCP server is still connecting. While the server is on its first connection attempt, Claude Code holds the call for up to 10 seconds and runs it once the tool is available. If the server doesn't connect in time, or it is already retrying after a failed attempt, the call fails with the `No such tool available` tool error.
+
+### Disable a server without removing it
+
+Toggle a server off in the `/mcp` panel to stop Claude Code from connecting to it without losing its configuration. Claude Code still lists the server in `/mcp`, marked as disabled.
+
+When you toggle a server, Claude Code records your choice per project in `~/.claude.json`, in one of two lists that cover disjoint sets of servers:
+
+- `disabledMcpServers`: an opt-out list for user-configured servers, plugin servers, servers your organization provides through managed settings, the claude.ai connectors Claude Code fetches itself, and built-in servers that default to on. Claude Code doesn't connect to a server you list here. When you disable a claude.ai connector with the per-project `/mcp` toggle described in Disable claude.ai connectors, Claude Code writes it to this list under its display name, for example `claude.ai Slack`.
+- `enabledMcpServers`: an opt-in list for built-in servers that default to off, such as `computer-use`. Claude Code connects to a default-off server only when you list it here.
+
+Claude Code consults exactly one of the two lists for each server, so neither list overrides the other. If you add a regular server to `enabledMcpServers`, or a default-off built-in server to `disabledMcpServers`, Claude Code ignores the entry.
+
+`disabledMcpServers` and `enabledMcpServers` are unrelated to `enabledMcpjsonServers` and `disabledMcpjsonServers`, which control approval of servers defined in a project's `.mcp.json` file.
+
+### MCP client runtimes
+
+Claude Code connects to MCP servers through one of two client runtimes. The v1 runtime is built on MCP TypeScript SDK 1.x. The v2 runtime is the same code on MCP TypeScript SDK 2.0, which adds MCP protocol revision 2026-07-28. The rest of this page applies to both runtimes, except where a section names the v2 runtime.
+
+Claude Code picks a runtime each time you start it and keeps it until you exit. In sessions where it fetches feature flags, it uses the v2 runtime on Claude Code v2.1.232 or later.
+
+In the sessions where it doesn't fetch feature flags, Claude Code uses the v2 runtime by default on Claude Code v2.1.274 or later:
+
+- Sessions on Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, or Microsoft Foundry, unless a host platform that embeds Claude Code sets `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`
+- Sessions signed in through a Claude apps gateway
+- Sessions where you turn off telemetry or feature-flag fetching, for example with `DISABLE_TELEMETRY`
+
+On v2, Claude Code also:
+
+- Asks HTTP, stdio, and claude.ai connector servers whether they support the newer revision and uses it with those that do. That includes the connectors of cloud and Remote Control sessions. Claude Code connects to every other server as v1 does.
+- Receives `list_changed` notifications from servers on the newer revision over a stream it holds open.
+- Doesn't register a channel server that connects on the newer revision, because that revision can't carry channel messages.
+- Fails an MCP OAuth sign-in whose authorization response names an unexpected issuer.
+- Sends MCP OAuth credentials only to a token endpoint served over HTTPS or at `localhost`, `127.0.0.1`, or `::1`. Sign-in fails for a server whose token endpoint is plain `http://` anywhere else, such as a device on your local network. See Refusing to send credentials to non-https token endpoint.
+
+Anthropic can keep a specific server on the earlier protocol, or off that stream, with a feature flag Claude Code fetches.
+
+To pick the runtime yourself, set `MCP_SDK_GENERATION` to `v1` or `v2`. To decide whether Claude Code asks, set `MCP_PROTOCOL_NEGOTIATION` to `auto` or `legacy`.
+
+### Dynamic tool updates
+
+An MCP server can change the tools, prompts, or resources it offers while connected and send a `list_changed` notification. When one arrives:
+
+- In an interactive terminal session, Claude Code fetches the updated list from that server, so you don't need to reconnect it.
+- In non-interactive mode with the `-p` flag and in the Agent SDK, Claude Code refreshes only the tool list on these notifications.
+
+If a refresh request fails, Claude Code keeps the server's previously discovered tools, prompts, and resources until a later refresh succeeds.
+
+#### Notification streams on the v2 runtime
+
+On the v2 runtime, Claude Code receives `list_changed` notifications from a server on the newer protocol revision over a stream it holds open. When the stream closes, Claude Code reopens it, with two limits:
+
+- The stream closes again within 10 seconds: Claude Code reopens it up to three times, then stops for that connection.
+- The stream stays open longer than 10 seconds, then closes, as streams to serverless hosts commonly do: after five reopens in an hour, Claude Code waits about six hours before the next one.
+
+Until the stream reopens, you keep the server's last fetched tools, prompts, and resources. To pick up its changes sooner, reconnect the server from `/mcp`.
+
+### Automatic reconnection
+
+Claude Code reconnects a remote server that drops mid-ses

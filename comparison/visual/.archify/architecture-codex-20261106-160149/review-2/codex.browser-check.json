@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "browser-check",
+  "evidenceKind": "automated-browser",
+  "status": "fail",
+  "visualReview": "not-requested",
+  "provenance": "current",
+  "deliveryReceiptId": "8a7f003b-0caa-4262-8ce8-d77a198d3dd9",
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html",
+    "sha256": "25cb964930d3e13c64c920fd39f6a274e19db497117dacece1fe116ca274d890",
+    "bytes": 851643
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "/workspace/harness-lab/comparison/visual/qa/chromium-local-qa.sh"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "containment": {
+    "status": "fail",
+    "policy": "fit-or-reader-declared-readable-vertical-scroll",
+    "viewports": []
+  },
+  "themeStates": {
+    "status": "fail",
+    "viewports": []
+  },
+  "readability": {
+    "status": "fail",
+    "minimumProjectedNodeTextPx": 6,
+    "viewports": []
+  },
+  "viewerChrome": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "not-requested",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "directory": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/review-2",
+    "receipt": "codex.browser-check.json",
+    "files": []
+  },
+  "error": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+}

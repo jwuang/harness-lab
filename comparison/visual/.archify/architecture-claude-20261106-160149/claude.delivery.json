@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b55b0088-4674-498f-ae0b-6431df108406",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/claude.html",
+  "specification": {
+    "sha256": "1de05ecbc994dc36fac21c4f250136118ea64504ec3878ef93a37b71c554471a",
+    "bytes": 7402
+  },
+  "artifact": {
+    "sha256": "78a975086aaa7de329195f3166522aa83baac390addce3e62683a6ba704b8ba9",
+    "bytes": 853205
+  }
+}

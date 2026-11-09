@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Codex CLI · 从请求到受控执行",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-codex-20261106-160149/codex.html",
+    "repository": {
+      "url": "https://github.com/openai/codex.git",
+      "revision": "ad1dbba32db4b0204d2f769c762f329dc37c8895"
+    }
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI 与本地服务",
+      "sublabel": "TUI / exec → app server",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/exec/src/lib.rs",
+          "line": 1039,
+          "end_line": 1050
+        },
+        {
+          "path": "codex-rs/cli/src/main.rs",
+          "line": 1037,
+          "end_line": 1072
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "会话与模型循环",
+      "sublabel": "Session / Turn / 请求投影",
+      "pos": [
+        370,
+        40
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/core/src/session/turn.rs",
+          "line": 641,
+          "end_line": 690
+        },
+        {
+          "path": "codex-rs/core/src/context_manager/history.rs",
+          "line": 616,
+          "end_line": 735
+        },
+        {
+          "path": "codex-rs/core/src/session/mod.rs",
+          "line": 4117,
+          "end_line": 4148
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "远端模型服务",
+      "sublabel": "客户端提交请求与消费响应",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/core/src/client.rs",
+          "line": 1163,
+          "end_line": 1178
+        },
+        {
+          "path": "codex-rs/core/src/session/turn.rs",
+          "line": 2994,
+          "end_line": 3010
+        }
+      ]
+    },
+    {
+      "id": "guidance",
+      "type": "backend",
+      "label": "规则与环境快照",
+      "sublabel": "配置 / AGENTS / Skills",
+      "pos": [
+        40,
+        260
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/core/src/agents_md.rs",
+          "line": 199,
+          "end_line": 301
+        },
+        {
+          "path": "codex-rs/core/src/agents_md_manager.rs",
+          "line": 65,
+          "end_line": 155
+        },
+        {
+          "path": "codex-rs/ext/skills/src/fragments.rs",
+          "line": 20,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "会话持久记录",
+      "sublabel": "rollout JSONL / SQLite",
+      "pos": [
+        370,
+        260
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/thread-store/src/local/mod.rs",
+          "line": 134,
+          "end_line": 153
+        },
+        {
+          "path": "codex-rs/core/src/session/mod.rs",
+          "line": 4117,
+          "end_line": 4148
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "security",
+      "label": "工具控制层",
+      "sublabel": "Registry / Hooks / 审批",
+      "pos": [
+        700,
+        260
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/core/src/tools/registry.rs",
+          "line": 729,
+          "end_line": 775
+        },
+        {
+          "path": "codex-rs/core/src/tools/orchestrator.rs",
+          "line": 133,
+          "end_line": 239
+        },
+        {
+          "path": "codex-rs/core/src/tools/parallel.rs",
+          "line": 272,
+          "end_line": 365
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "命令与补丁执行",
+      "sublabel": "经批准的环境 / OS 沙箱",
+      "pos": [
+        560,
+        500
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs",
+          "line": 133,
+          "end_line": 246
+        },
+        {
+          "path": "codex-rs/core/src/tools/handlers/apply_patch.rs",
+          "line": 478,
+          "end_line": 625
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "type": "external",
+      "label": "MCP 服务调用",
+      "sublabel": "独立服务与授权边界",
+      "pos": [
+        900,
+        500
+      ],
+      "size": [
+        190,
+        78
+      ],
+      "sources": [
+        {
+          "path": "codex-rs/core/src/tools/handlers/mcp.rs",
+          "line": 227,
+          "end_line": 354
+        },
+        {
+          "path": "codex-rs/core/src/mcp_tool_call.rs",
+          "line": 490,
+          "end_line": 550
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "input",
+      "from": "cli",
+      "to": "session",
+      "label": "提交",
+      "variant": "default"
+    },
+    {
+      "id": "request",
+      "from": "session",
+      "to": "model",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "id": "response",
+      "from": "model",
+      "to": "session",
+      "label": "响应",
+      "variant": "default"
+    },
+    {
+      "id": "rules",
+      "from": "guidance",
+      "to": "session",
+      "label": "注入",
+      "variant": "default"
+    },
+    {
+      "id": "persist",
+      "from": "session",
+      "to": "store",
+      "label": "记录",
+      "variant": "default"
+    },
+    {
+      "id": "restore",
+      "from": "store",
+      "to": "session",
+      "label": "恢复",
+      "variant": "default"
+    },
+    {
+      "id": "dispatch",
+      "from": "session",
+      "to": "tools",
+      "label": "调用",
+      "variant": "emphasis"
+    },
+    {
+      "id": "result",
+      "from": "tools",
+      "to": "session",
+      "label": "结果",
+      "variant": "default"
+    },
+    {
+      "id": "shell",
+      "from": "tools",
+      "to": "exec",
+      "label": "允许后",
+      "variant": "security"
+    },
+    {
+      "id": "shell-result",
+      "from": "exec",
+      "to": "tools",
+      "label": "输出",
+      "variant": "default"
+    },
+    {
+      "id": "mcp-call",
+      "from": "tools",
+      "to": "mcp",
+      "label": "授权后",
+      "variant": "security"
+    },
+    {
+      "id": "mcp-result",
+      "from": "mcp",
+      "to": "tools",
+      "label": "结果",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "源码证实 · 开发快照",
+      "items": [
+        "固定 ad1dbba；不等同稳定版 0.167.0 或本机 alpha。",
+        "点击节点可查看固定提交的源码证据。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "控制权",
+      "items": [
+        "模型提出动作；程序校验、审批、调度与取消。",
+        "MCP 服务不自动受本地命令沙箱约束。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "按需能力与连续性",
+      "items": [
+        "Skills、插件与 memory 影响上下文；memory 需要功能及配置启用。",
+        "会话恢复不意味着复活终端进程；原始日志也不等于完整请求。"
+      ]
+    }
+  ]
+}

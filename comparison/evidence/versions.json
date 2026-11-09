@@ -1,0 +1,55 @@
+{
+  "research_date": "2026-11-06",
+  "scope": "CLI clients and harness; model/service internals excluded unless documented",
+  "versions": [
+    {
+      "id": "codex-current",
+      "repository": "openai/codex",
+      "version": "0.167.0",
+      "tag": "rust-v0.167.0",
+      "commit": "086ccc833bc9cf01024ad2dd6af7dbd421b6bf9a",
+      "evidence_scope": "official latest stable release"
+    },
+    {
+      "id": "codex-source",
+      "repository": "openai/codex",
+      "version": "workspace Cargo 0.0.0",
+      "tag": null,
+      "commit": "ad1dbba32db4b0204d2f769c762f329dc37c8895",
+      "evidence_scope": "development source snapshot"
+    },
+    {
+      "id": "codex-runtime",
+      "repository": "openai/codex",
+      "version": "0.167.0-alpha.4",
+      "tag": null,
+      "commit": null,
+      "evidence_scope": "preinstalled runtime; build commit not independently verified"
+    },
+    {
+      "id": "claude-current",
+      "repository": "anthropics/claude-code",
+      "version": "2.1.318",
+      "tag": "v2.1.318",
+      "commit": "646b74189c735abbccf78ef5cb7ddd38a07a36eb",
+      "evidence_scope": "official public-repository release, not proof of complete runtime source"
+    },
+    {
+      "id": "claude-public",
+      "repository": "anthropics/claude-code",
+      "version": null,
+      "tag": null,
+      "commit": "90380efca7f9d73e206fac453f841b6acd664f4d",
+      "evidence_scope": "previously cloned public repository"
+    },
+    {
+      "id": "claude-restored",
+      "repository": "jwuang/claude-code-sourcemap",
+      "version": "2.1.88 (repository claim)",
+      "tag": null,
+      "commit": "a8a678cb6244e6770e1e421767ff0987a1d95549",
+      "evidence_scope": "unofficial source-map reconstruction; historical release endpoints returned 404"
+    }
+  ],
+  "source_map_check": "Only local archive→map and selected map→source equality established; registry provenance unverified."
+}

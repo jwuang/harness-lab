@@ -1,0 +1,12 @@
+[submodule "codex/repo"]
+	path = codex/repo
+	url = https://github.com/openai/codex.git
+[submodule "claude-code/repo"]
+	path = claude-code/repo
+	url = https://github.com/anthropics/claude-code.git
+[submodule "claude-code/sourcemap"]
+	path = claude-code/sourcemap
+	url = https://github.com/jwuang/claude-code-sourcemap.git
+[submodule "tools/archify"]
+	path = tools/archify
+	url = https://github.com/tt-a1i/archify.git

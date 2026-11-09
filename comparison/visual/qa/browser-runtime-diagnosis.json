@@ -1,0 +1,33 @@
+{
+  "wrapper": "/workspace/harness-lab/comparison/visual/qa/chromium-local-qa.sh",
+  "browser_binary": "/usr/lib/chromium/chromium",
+  "stale_browser_pid": 6383,
+  "stale_browser_identity_verified": true,
+  "stale_browser_remaining": false,
+  "changes_scope": [
+    "qa/chromium-local-qa.sh",
+    "qa diagnostic logs and receipts"
+  ],
+  "unchanged": [
+    "system sandbox files",
+    "HOME",
+    "CODEX_HOME",
+    "Archify code",
+    "generated HTML",
+    "validation logic"
+  ],
+  "about_blank_probe": {
+    "timeout_seconds": 15,
+    "exit_code": 124,
+    "stdout_empty": true
+  },
+  "archify_browser_check": {
+    "exit_code": 1,
+    "browser_available": true,
+    "provenance": "current",
+    "ok": false,
+    "error": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR",
+    "viewports_measured": 0
+  },
+  "decision": "Stopped at explicit browser administrator navigation denial. No policy bypass or evidence fabrication attempted."
+}

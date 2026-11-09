@@ -1,0 +1,16 @@
+{
+  "title": "工具权限关卡 · 概念抽象",
+  "relative_html": ".archify/workflow-permissions-20261106-160149/permissions.html",
+  "candidate": ".archify/workflow-permissions-20261106-160149/candidate.json",
+  "receipt": ".archify/workflow-permissions-20261106-160149/review-2/permissions.finalize-summary.json",
+  "evidence_type": "conceptual migration design; not a product implementation trace",
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "browser_limitation": "Chromium SUID sandbox configuration prevents startup in this environment",
+  "visual_review": "not performed",
+  "update_notice_required": false
+}

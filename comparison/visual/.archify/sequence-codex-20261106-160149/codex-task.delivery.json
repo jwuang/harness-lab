@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7e029ba5-71ef-4f34-9710-2a298e40ba19",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/sequence-codex-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/sequence-codex-20261106-160149/codex-task.html",
+  "specification": {
+    "sha256": "f7ca7f85d1aa7962223a4454666582a6d1c688361fc7e262b1830f34f1270605",
+    "bytes": 6582
+  },
+  "artifact": {
+    "sha256": "15ffb8d01a5b317573f35d4b1355d77783664e2d29c7834bd47f2db987b480a0",
+    "bytes": 844035
+  }
+}

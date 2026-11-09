@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/candidate.json",
+    "sha256": "5e4b1ba1e780d6a0bc5866b99e856290772047d9e31e25691ccde9bc4049129e",
+    "bytes": 4447
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/recovery.html",
+    "sha256": "d25acaf01dfe31ff175eff7d54e658a07c82dd21f6b37323bc770cdea7c02af6",
+    "bytes": 847804
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/recovery.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[7383:7383:1106/161621.845057:ERROR:third_party/crashpad/crashpad/util/file/filesystem_posix.cc:63] mkdir : No such file or directory (2)\nchrome_crashpad_handler: --database is required\nTry 'chrome_crashpad_handler --help' for more information.\n[7383:7383:1106/161621.847932:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:172] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /usr/lib/chromium/chrome-sandbox is owned by root and has mode 4755.\nChrome transport: Node v24.22.1, libuv 1.52.1, linux; pid=7383, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=0, messages=0, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=1, writtenBytes=50, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/review-2/recovery.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/review-2/recovery.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/review-2/recovery.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 806,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

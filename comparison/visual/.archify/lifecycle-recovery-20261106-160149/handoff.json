@@ -1,0 +1,16 @@
+{
+  "title": "工具状态与崩溃恢复 · 迁移设计",
+  "relative_html": ".archify/lifecycle-recovery-20261106-160149/recovery.html",
+  "candidate": ".archify/lifecycle-recovery-20261106-160149/candidate.json",
+  "receipt": ".archify/lifecycle-recovery-20261106-160149/review-2/recovery.finalize-summary.json",
+  "evidence_type": "conceptual migration design; not a product implementation trace",
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "browser_limitation": "Chromium SUID sandbox configuration prevents startup in this environment",
+  "visual_review": "not performed",
+  "update_notice_required": false
+}

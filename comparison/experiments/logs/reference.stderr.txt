@@ -1,0 +1,11 @@
+test_empty (test_chunking.ChunkingTests.test_empty) ... ok
+test_exact_chunks (test_chunking.ChunkingTests.test_exact_chunks) ... ok
+test_invalid_sizes (test_chunking.ChunkingTests.test_invalid_sizes) ... ok
+test_remainder_is_preserved (test_chunking.ChunkingTests.test_remainder_is_preserved) ... ok
+test_singleton (test_chunking.ChunkingTests.test_singleton) ... ok
+test_size_one (test_chunking.ChunkingTests.test_size_one) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK

@@ -1,0 +1,1618 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "title": "从 Agent Loop 到 Coding Agent",
+    "subtitle": "Codex CLI × Claude Code · 证据驱动的交互图解",
+    "research_date": "2026-11-06",
+    "language": "zh-CN",
+    "source_report": "REPORT.md",
+    "purpose": "用架构、状态、数据流与证据卡替代长段落",
+    "guardrails": [
+      "图形尺寸和连线不表达实测token、时延或性能。",
+      "Claude 2.1.88 是非官方还原快照声明版本，不能代表当前2.1.318。",
+      "完整任务链是源码重建，不是本次成功运行trace。",
+      "六组产品行为实验未执行；独立参考修复不算产品成绩。"
+    ],
+    "visual_suggestions": [
+      "源代码证据与运行观察使用不同徽标。",
+      "证据细节可折叠，版本边界常驻可见。",
+      "不使用成功率雷达图或无基准的性能条形图。",
+      "上下文图使用语义层级；cache在旁路而非memory层。"
+    ]
+  },
+  "evidence_types": [
+    {
+      "code": "C",
+      "label": "源码证实",
+      "status": "source_confirmed"
+    },
+    {
+      "code": "R",
+      "label": "还原源码证实",
+      "status": "restored_source_confirmed"
+    },
+    {
+      "code": "D",
+      "label": "官方文档",
+      "status": "documented_current"
+    },
+    {
+      "code": "E",
+      "label": "实际观察",
+      "status": "observed"
+    },
+    {
+      "code": "I",
+      "label": "设计建议",
+      "status": "design_proposal"
+    },
+    {
+      "code": "?",
+      "label": "尚不明确",
+      "status": "unknown"
+    }
+  ],
+  "source_catalog": {
+    "C-agent-read": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/agents_md.rs#L132-L185",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-agent-refresh": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/agents_md_manager.rs#L65-L155",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-agents": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/agents_md.rs#L199-L301",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-client": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/client.rs#L1163-L1178",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-compact": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/turn.rs#L1683-L1768",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-config": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/config/src/config_layer_source.rs#L30-L50",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-entry": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/cli/src/main.rs#L1037-L1072",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-exec": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs#L133-L246",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-exec-entry": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/exec/src/lib.rs#L1039-L1050",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-followup": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/turn.rs#L690",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-history": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/context_manager/history.rs#L616-L735",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-loop": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/turn.rs#L641-L913",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-memory": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/memories/write/src/start.rs#L20-L93",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-model": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/mod.rs#L786-L813",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-pairing": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/context_manager/history.rs#L1169-L1186",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-parallel": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/parallel.rs#L272-L365",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-patch": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/handlers/apply_patch.rs#L478-L625",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-policy": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/orchestrator.rs#L133-L239",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-policy-retry": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/orchestrator.rs#L390-L620",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-process": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/unified_exec/mod.rs#L146-L195",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-prompt": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/turn.rs#L1842-L1943",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-record": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/mod.rs#L4117-L4148",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-registry": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/registry.rs#L729-L1040",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-resume": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/mod.rs#L1735-L1806",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-snapshot": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/Cargo.toml#L175",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-state": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/state/session.rs#L72",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-store": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/thread-store/src/local/mod.rs#L134",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-tools": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/router.rs#L99-L230",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "D-c-agents": {
+      "url": "https://developers.openai.com/codex/guides/agents-md",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-c-config": {
+      "url": "https://developers.openai.com/codex/config-basic",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-c-memory": {
+      "url": "https://developers.openai.com/codex/customization/memories",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-c-release": {
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.167.0",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-c-sandbox": {
+      "url": "https://developers.openai.com/codex/agent-approvals-security",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-c-subagents": {
+      "url": "https://developers.openai.com/codex/agent-configuration/subagents",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-c-win": {
+      "url": "https://developers.openai.com/codex/windows",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-r-memory": {
+      "url": "https://code.claude.com/docs/en/memory#agentsmd",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-r-release": {
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.318",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-r-sandbox": {
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-r-setup": {
+      "url": "https://code.claude.com/docs/en/setup",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "D-r-works": {
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "evidence": "D",
+      "scope": "2026-11-06 官方资料"
+    },
+    "R-api": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/api/claude.ts#L1265-L1301",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-auto": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/compact/autoCompact.ts#L241-L349",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-cache": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/api/claude.ts#L3063-L3109",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-compact": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/compact/compact.ts#L299-L340",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-context": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/api.ts#L449",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-deps": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/query/deps.ts#L20",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-edit": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/tools/FileEditTool/FileEditTool.ts#L275-L468",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-entry": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/main.tsx#L585",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-exec": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/tools/toolExecution.ts#L599",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-followup": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/query.ts#L551-L568",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-instructions": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/claudemd.ts#L790-L934",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-loop": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/query.ts#L181-L307",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-memory": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/memdir/memdir.ts#L34-L245",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-memory-path": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/memdir/paths.ts#L21-L76",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-micro": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/compact/microCompact.ts#L253-L292",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-model": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/model/model.ts#L51-L97",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-nested": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/attachments.ts#L1777-L1842",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-next": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/query.ts#L1715",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-output": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/toolResultStorage.ts#L137-L410",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-parallel": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/tools/StreamingToolExecutor.ts#L129-L150",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-policy": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/permissions/permissions.ts#L1158-L1320",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-readme": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/README.md#L5-L23",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-request": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/query.ts#L659",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-resume": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/sessionRestore.ts#L409-L500",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-session": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/sessionStorage.ts#L198",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-settings": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/settings/settings.ts#L527-L677",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-shell": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/Shell.ts#L181-L316",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-stop": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/query.ts#L1223-L1305",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-subagent": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/tools/AgentTool/runAgent.ts#L660-L815",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-task": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/Task.ts#L15-L57",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-tools": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/tools.ts#L193",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "C-skills": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/ext/skills/src/host_roots.rs#L127-L245",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-hooks": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/hook_runtime.rs#L191-L258",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-subagents": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/agent/control/spawn.rs#L650-L689",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-observe": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/exec/src/exec_events.rs#L8-L74",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "C-active-id": {
+      "url": "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/agent/host/invocation.rs#L102-L145",
+      "evidence": "C",
+      "scope": "Codex ad1dbba 开发快照"
+    },
+    "R-skills": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/skills/loadSkillsDir.ts#L638-L787",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-hooks": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/hooks.ts#L1952",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "R-observe": {
+      "url": "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/debug.ts#L42-L109",
+      "evidence": "R",
+      "scope": "非官方还原快照，声明 2.1.88"
+    },
+    "E-preflight": {
+      "path": "experiments/preflight.json",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments/preflight.json",
+      "evidence": "E",
+      "label": "CLI预检",
+      "scope": "本次本地研究记录"
+    },
+    "E-run": {
+      "path": "experiments/codex-run.json",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments/codex-run.json",
+      "evidence": "E",
+      "label": "Codex启动尝试",
+      "scope": "本次本地研究记录"
+    },
+    "E-error": {
+      "path": "experiments/logs/codex-task.stderr.txt",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments/logs/codex-task.stderr.txt",
+      "evidence": "E",
+      "label": "实际启动错误",
+      "scope": "本次本地研究记录"
+    },
+    "E-baseline": {
+      "path": "experiments/logs/baseline.stderr.txt",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments/logs/baseline.stderr.txt",
+      "evidence": "E",
+      "label": "初始缺陷测试",
+      "scope": "本次本地研究记录"
+    },
+    "E-reference": {
+      "path": "experiments/logs/reference.stderr.txt",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments/logs/reference.stderr.txt",
+      "evidence": "E",
+      "label": "独立参考修复测试",
+      "scope": "本次本地研究记录"
+    },
+    "E-provenance": {
+      "path": "evidence/sourcemap-provenance-check.json",
+      "absolute_path": "/workspace/harness-lab/comparison/evidence/sourcemap-provenance-check.json",
+      "evidence": "E",
+      "label": "还原源码内部一致性",
+      "scope": "本次本地研究记录"
+    },
+    "E-report": {
+      "path": "experiments.md",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments.md",
+      "evidence": "E",
+      "label": "实验报告",
+      "scope": "本次本地研究记录"
+    },
+    "I-report": {
+      "path": "REPORT.md",
+      "absolute_path": "/workspace/harness-lab/comparison/REPORT.md",
+      "evidence": "I",
+      "label": "研究推导与复现设计",
+      "scope": "本次本地研究记录"
+    },
+    "I-runbook": {
+      "path": "experiments/RUNBOOK.md",
+      "absolute_path": "/workspace/harness-lab/comparison/experiments/RUNBOOK.md",
+      "evidence": "I",
+      "label": "未执行实验步骤",
+      "scope": "本次本地研究记录"
+    }
+  },
+  "versions": [
+    {
+      "id": "codex-release",
+      "title": "Codex 最新稳定发行",
+      "body": "0.167.0 · tag rust-v0.167.0",
+      "source_refs": [
+        "D-c-release"
+      ],
+      "evidence": "D",
+      "status": "documented_current",
+      "version": "0.167.0",
+      "commit": "086ccc833bc9cf01024ad2dd6af7dbd421b6bf9a",
+      "date": "2026-11-06",
+      "boundary": "发布基线；没有认证与研究开发快照逐行一致。"
+    },
+    {
+      "id": "codex-source",
+      "title": "Codex 研究源码",
+      "body": "开发快照 ad1dbba",
+      "source_refs": [
+        "C-snapshot"
+      ],
+      "evidence": "C",
+      "status": "source_confirmed",
+      "version": "workspace 0.0.0",
+      "commit": "ad1dbba32db4b0204d2f769c762f329dc37c8895",
+      "date": "2026-11-06",
+      "boundary": "本图中Codex源码机制以这个commit为准。"
+    },
+    {
+      "id": "codex-runtime",
+      "title": "本次 Codex 运行时",
+      "body": "0.167.0-alpha.4",
+      "source_refs": [
+        "E-preflight",
+        "E-run"
+      ],
+      "evidence": "E",
+      "status": "observed",
+      "version": "0.167.0-alpha.4",
+      "commit": null,
+      "boundary": "构建commit未独立核验；启动失败发生在模型请求前。"
+    },
+    {
+      "id": "claude-release",
+      "title": "Claude 最新公开发行",
+      "body": "2.1.318 · GitHub/npm latest",
+      "source_refs": [
+        "D-r-release"
+      ],
+      "evidence": "D",
+      "status": "documented_current",
+      "version": "2.1.318",
+      "commit": "646b74189c735abbccf78ef5cb7ddd38a07a36eb",
+      "date": "2026-11-04",
+      "boundary": "官方公开仓库tag不证明完整运行时开源；安装器stable通道未核验。"
+    },
+    {
+      "id": "claude-restored",
+      "title": "Claude 学习源码",
+      "body": "非官方还原 · 声明 2.1.88",
+      "source_refs": [
+        "R-readme",
+        "E-provenance"
+      ],
+      "evidence": "R",
+      "status": "restored_source_confirmed",
+      "version": "2.1.88（仓库声明）",
+      "commit": "a8a678cb6244e6770e1e421767ff0987a1d95549",
+      "boundary": "抽查与所附map一致，官方历史来源未认证；不能外推当前发行。"
+    },
+    {
+      "id": "docs",
+      "title": "官方动态文档",
+      "body": "查询日 2026-11-06",
+      "source_refs": [
+        "D-r-memory",
+        "D-c-config"
+      ],
+      "evidence": "D",
+      "status": "documented_current",
+      "version": null,
+      "commit": null,
+      "boundary": "动态说明不是历史版本快照。"
+    }
+  ],
+  "version_changes": [
+    {
+      "id": "claude-agents-change",
+      "title": "AGENTS.md 直接加载",
+      "body": "当前Claude文档要求 v2.1.277+；不能放回2.1.88调用链。",
+      "source_refs": [
+        "D-r-memory"
+      ],
+      "evidence": "D",
+      "status": "documented_current"
+    },
+    {
+      "id": "claude-auto-change",
+      "title": "交互式 auto 权限模式",
+      "body": "当前文档涉及 v2.1.283+；不替代旧快照的默认设置。",
+      "source_refs": [
+        "D-r-works"
+      ],
+      "evidence": "D",
+      "status": "documented_current"
+    },
+    {
+      "id": "provenance",
+      "title": "404 的证据边界",
+      "body": "历史npm与GitHub端点返回404；不证明从未发布，也不证明仓库造假。",
+      "source_refs": [
+        "E-provenance"
+      ],
+      "evidence": "E",
+      "status": "observed"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "model",
+      "title": "Model",
+      "body": "读取上下文，生成文字与工具调用意图。",
+      "source_refs": [
+        "C-loop",
+        "R-loop"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "文件权限控制器"
+    },
+    {
+      "id": "loop",
+      "title": "Agent Loop",
+      "body": "请求→响应→工具→结果→继续或结束的状态机。",
+      "source_refs": [
+        "C-loop",
+        "R-loop"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "全部Harness"
+    },
+    {
+      "id": "harness",
+      "title": "Harness",
+      "body": "配置、上下文、执行、权限、会话、扩展与观察。",
+      "source_refs": [
+        "C-tools",
+        "C-policy",
+        "R-exec"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "一段system prompt"
+    },
+    {
+      "id": "tool",
+      "title": "Tool",
+      "body": "带schema、校验、执行及结果协议的能力。",
+      "source_refs": [
+        "C-tools",
+        "R-tools"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "工具描述即授权"
+    },
+    {
+      "id": "session",
+      "title": "Session",
+      "body": "有身份与生命周期的交互记录和状态。",
+      "source_refs": [
+        "C-store",
+        "R-session"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "一个PID或PTY"
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "body": "按目的保留并重新使用信息的机制。",
+      "source_refs": [
+        "C-memory",
+        "R-memory"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "把所有旧消息全量重发"
+    }
+  ],
+  "context_layers": [
+    {
+      "id": "events",
+      "title": "01 原始记录",
+      "body": "保存进入记录层的事件、响应与元数据。",
+      "source_refs": [
+        "C-record",
+        "C-store",
+        "R-session"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "codex": "rollout JSONL + SQLite 元数据",
+      "claude": "JSONL transcript + UUID/parent链",
+      "input": "用户、模型与工具事件",
+      "output": "可重放的历史",
+      "lifetime": "跨会话",
+      "limit": "工具层可能已裁剪输出；记录不等于永远完整的stdout。"
+    },
+    {
+      "id": "working",
+      "title": "02 工作视图",
+      "body": "选择本次请求需要的信息，裁剪并修复call/result配对。",
+      "source_refs": [
+        "C-history",
+        "C-pairing",
+        "R-api",
+        "R-output"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "codex": "ContextManager / for_prompt",
+      "claude": "活动messages + normalize + tool-result引用",
+      "input": "历史、规则、文件附件、预算",
+      "output": "当前模型请求",
+      "lifetime": "每次请求",
+      "limit": "已保存的信息不一定进入这次请求。"
+    },
+    {
+      "id": "checkpoint",
+      "title": "03 摘要与边界",
+      "body": "有损压缩后重建目标、未决工作和必要运行状态。",
+      "source_refs": [
+        "C-compact",
+        "R-compact",
+        "R-auto"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "codex": "local / remote compaction；TokenBudget reset不生成摘要",
+      "claude": "boundary + summary + retained messages + attachments",
+      "input": "工作视图与窗口状态",
+      "output": "新窗口的工作集",
+      "lifetime": "同一任务后续轮次",
+      "limit": "摘要有损；远端压缩内部算法未知。"
+    },
+    {
+      "id": "memory",
+      "title": "04 跨会话记忆",
+      "body": "把可复用经验留给未来会话，需可纠正与可删除。",
+      "source_refs": [
+        "C-memory",
+        "D-c-memory",
+        "R-memory",
+        "R-memory-path"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "codex": "门控抽取与consolidation；当前文档默认关",
+      "claude": "MEMORY.md索引 + 主题文件；正常本地路径默认true但可覆盖",
+      "input": "被选择的既往经验",
+      "output": "下次任务的recall材料",
+      "lifetime": "跨会话",
+      "limit": "不等于事实数据库；过时经验仍需验证。"
+    }
+  ],
+  "context_sidecars": [
+    {
+      "id": "cache",
+      "title": "缓存是计算旁路",
+      "body": "客户端提供cache key或断点；命中时可减少重复计算。",
+      "source_refs": [
+        "C-client",
+        "R-cache"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "不会扩大上下文窗口，也不是跨会话记忆",
+      "placement": "alongside-model-request"
+    },
+    {
+      "id": "instructions",
+      "title": "项目指令是持久规范",
+      "body": "AGENTS.md / CLAUDE.md 由人维护，按作用域加载。",
+      "source_refs": [
+        "C-agents",
+        "R-instructions"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "不是自动总结出的经历，也不是ACL",
+      "placement": "feeds-working-view"
+    },
+    {
+      "id": "artifacts",
+      "title": "输出文件是可取回证据",
+      "body": "大输出留原件或进入记录层；模型先看有预算的摘要/预览。",
+      "source_refs": [
+        "C-record",
+        "R-output"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "not_equal": "不可把预览大小画成实测压缩率",
+      "placement": "beside-events"
+    }
+  ],
+  "control_roles": [
+    {
+      "id": "model",
+      "title": "模型决定",
+      "body": "提出计划、工具名称/参数，读取结果后调整。",
+      "source_refs": [
+        "C-followup",
+        "R-followup"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "owns": [
+        "下一步意图",
+        "结果解释"
+      ],
+      "does_not_own": [
+        "OS授权",
+        "真正执行",
+        "可靠持久化"
+      ]
+    },
+    {
+      "id": "prompt",
+      "title": "提示引导",
+      "body": "项目规则、技能与任务目标影响模型选择。",
+      "source_refs": [
+        "C-agents",
+        "R-context",
+        "R-skills"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "owns": [
+        "行为指导",
+        "工作流文本"
+      ],
+      "does_not_own": [
+        "确定性权限覆盖",
+        "保证测试通过"
+      ]
+    },
+    {
+      "id": "program",
+      "title": "程序强制",
+      "body": "工具目录、schema、审批、并发、取消、预算与状态推进。",
+      "source_refs": [
+        "C-registry",
+        "C-policy",
+        "R-exec",
+        "R-policy"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "owns": [
+        "允许/询问/拒绝",
+        "执行生命周期"
+      ],
+      "does_not_own": [
+        "模型必然正确",
+        "外部服务事务保证"
+      ]
+    },
+    {
+      "id": "os-service",
+      "title": "OS / 外部服务",
+      "body": "OS限制资源访问；模型服务与MCP服务执行各自远端能力。",
+      "source_refs": [
+        "C-policy",
+        "R-shell",
+        "D-r-sandbox"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "owns": [
+        "进程资源边界",
+        "服务端能力"
+      ],
+      "does_not_own": [
+        "自动覆盖所有工具",
+        "对外公开全部内部实现"
+      ]
+    }
+  ],
+  "permission_path": [
+    {
+      "id": "intent",
+      "title": "意图",
+      "body": "模型生成tool call。",
+      "source_refs": [
+        "C-tools",
+        "R-tools"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "actor": "model"
+    },
+    {
+      "id": "validate",
+      "title": "校验",
+      "body": "名称、schema、参数值与文件状态。",
+      "source_refs": [
+        "C-registry",
+        "R-exec",
+        "R-edit"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "actor": "program"
+    },
+    {
+      "id": "approve",
+      "title": "策略",
+      "body": "PreToolUse + allow / ask / deny。",
+      "source_refs": [
+        "C-policy",
+        "R-policy"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "actor": "program-user"
+    },
+    {
+      "id": "execute",
+      "title": "执行",
+      "body": "Shell/文件/MCP按各自边界运行。",
+      "source_refs": [
+        "C-exec",
+        "R-shell",
+        "D-r-sandbox"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "actor": "os-service"
+    },
+    {
+      "id": "result",
+      "title": "结果",
+      "body": "匹配call_id，回填退出码、错误或句柄。",
+      "source_refs": [
+        "C-record",
+        "R-next"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "actor": "program"
+    }
+  ],
+  "comparison": [
+    {
+      "id": "startup",
+      "title": "启动与配置",
+      "codex": {
+        "text": "CLI→本地app-server→Session；配置栈保留来源。",
+        "source_refs": [
+          "C-entry",
+          "C-exec-entry",
+          "C-config"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "main→REPL/QueryEngine；Settings/AppState保存运行条件。",
+        "source_refs": [
+          "R-entry",
+          "R-settings"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "先固定有效配置，再讨论行为。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "instructions",
+      "title": "指令加载",
+      "codex": {
+        "text": "root→cwd AGENTS；预算、快照与diff。",
+        "source_refs": [
+          "C-agents",
+          "C-agent-refresh"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "CLAUDE祖先加载；文件访问可附加嵌套规则。",
+        "source_refs": [
+          "R-instructions",
+          "R-nested"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "加载顺序不等于自然语言ACL。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "loop",
+      "title": "Agent Loop",
+      "codex": {
+        "text": "Session/Turn/Step；follow-up与pending input续跑。",
+        "source_refs": [
+          "C-loop",
+          "C-followup"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "显式State/async generator；实际tool_use续跑。",
+        "source_refs": [
+          "R-loop",
+          "R-followup"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "assistant有文本不代表任务结束。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "context",
+      "title": "上下文构建",
+      "codex": {
+        "text": "history投影、截断、配对、窗口切换/压缩。",
+        "source_refs": [
+          "C-history",
+          "C-pairing",
+          "C-compact"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "活动messages、输出引用、配对、摘要后重建。",
+        "source_refs": [
+          "R-api",
+          "R-output",
+          "R-compact"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "原始证据和请求预算分别维护。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "memory",
+      "title": "记忆与会话",
+      "codex": {
+        "text": "rollout+SQLite；门控memories管道。",
+        "source_refs": [
+          "C-store",
+          "C-memory"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "JSONL链；MEMORY.md索引与主题文件。",
+        "source_refs": [
+          "R-session",
+          "R-memory"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "日志、摘要、项目规范、经验记忆各司其职。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "execution",
+      "title": "工具执行",
+      "codex": {
+        "text": "Router/Registry；进程句柄与patch验证；读写锁门控。",
+        "source_refs": [
+          "C-tools",
+          "C-exec",
+          "C-patch",
+          "C-parallel"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "Tool接口；Read/Edit/Grep/Bash；并发屏障。",
+        "source_refs": [
+          "R-exec",
+          "R-edit",
+          "R-parallel"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "工具合同要包含失败、输出预算与取消。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "policy",
+      "title": "权限与隔离",
+      "codex": {
+        "text": "ToolOrchestrator选审批和沙箱；限定升级重试。",
+        "source_refs": [
+          "C-policy",
+          "C-policy-retry"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "canUseTool与shell sandbox分层。",
+        "source_refs": [
+          "R-policy",
+          "R-shell"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "审批不等于隔离；MCP不自动受Shell沙箱覆盖。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "extensions",
+      "title": "扩展机制",
+      "codex": {
+        "text": "Skills/MCP/Plugins/Hooks；受配置与工具目录影响。",
+        "source_refs": [
+          "C-skills",
+          "C-hooks"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "Skills/commands/MCP/plugins/hooks；受feature与配置影响。",
+        "source_refs": [
+          "R-skills",
+          "R-hooks",
+          "R-tools"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "名字相近不代表事件和权限语义相同。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "orchestration",
+      "title": "任务编排",
+      "codex": {
+        "text": "子线程、上下文及父子生命周期；V1/V2门控不同。",
+        "source_refs": [
+          "C-subagents"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "子Agent复用query；sidechain transcript与后台TaskState。",
+        "source_refs": [
+          "R-subagent",
+          "R-task"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "上下文隔离不会自动消除共享文件冲突。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "reliability",
+      "title": "可靠性",
+      "codex": {
+        "text": "可回填错误与fatal分开；恢复history不等于恢复进程。",
+        "source_refs": [
+          "C-resume",
+          "C-process",
+          "C-active-id"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "分层取消与有限重试；恢复消息链不等于复活Promise/PID。",
+        "source_refs": [
+          "R-resume",
+          "R-task",
+          "R-stop"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "副作用不确定时先核验，不盲目重放。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    },
+    {
+      "id": "observability",
+      "title": "可观测性",
+      "codex": {
+        "text": "exec JSONL、日志/telemetry、usage。",
+        "source_refs": [
+          "C-observe"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "claude": {
+        "text": "transcript、debug、任务输出与usage。",
+        "source_refs": [
+          "R-observe",
+          "R-session"
+        ],
+        "evidence": "R",
+        "status": "restored_source_confirmed"
+      },
+      "lesson": "可观察事件不能证明隐藏推理或服务端缓存内部。",
+      "status": "source_comparison",
+      "scope": "Codex开发快照 vs Claude非官方还原快照"
+    }
+  ],
+  "experiments": {
+    "environment": {
+      "label": "云端Linux，不是Windows/WSL2实测",
+      "kernel": "6.18.57 x86_64",
+      "python": "3.12.14",
+      "evidence": "E",
+      "source_refs": [
+        "E-report"
+      ]
+    },
+    "observed": [
+      {
+        "id": "preflight",
+        "title": "Codex 可用且显示已登录",
+        "body": "0.167.0-alpha.4；Logged in using ChatGPT。",
+        "source_refs": [
+          "E-preflight"
+        ],
+        "evidence": "E",
+        "status": "observed",
+        "outcome": "available-auth-reported",
+        "limit": "不证明本地写权限或远端调用条件全部就绪。"
+      },
+      {
+        "id": "codex-start",
+        "title": "Codex 启动尝试失败",
+        "body": "app-server初始化：Read-only file system；JSONL为空。",
+        "source_refs": [
+          "E-run",
+          "E-error"
+        ],
+        "evidence": "E",
+        "status": "observed",
+        "outcome": "startup-blocked",
+        "elapsed_seconds": 0.21,
+        "exit_code": 1,
+        "limit": "没有模型/工具trace；不是工具权限拒绝实验。"
+      },
+      {
+        "id": "claude-cli",
+        "title": "Claude CLI 未找到",
+        "body": "PATH无claude；未运行还原仓库cli.js。",
+        "source_refs": [
+          "E-preflight"
+        ],
+        "evidence": "E",
+        "status": "observed",
+        "outcome": "cli-unavailable",
+        "limit": "没有Claude产品任务运行结果。"
+      },
+      {
+        "id": "baseline",
+        "title": "初始缺陷可复现",
+        "body": "分块函数丢失末尾元素。",
+        "source_refs": [
+          "E-baseline"
+        ],
+        "evidence": "E",
+        "status": "observed",
+        "outcome": "fixture-failure-reproduced",
+        "tests": 2,
+        "failures": 1,
+        "limit": "这是夹具测试，不是模型成绩。"
+      },
+      {
+        "id": "reference",
+        "title": "独立参考修复通过",
+        "body": "研究脚本修复边界并补测试，6项通过。",
+        "source_refs": [
+          "E-reference"
+        ],
+        "evidence": "E",
+        "status": "observed",
+        "outcome": "reference-fixture-validated",
+        "tests": 6,
+        "failures": 0,
+        "limit": "不是任一Coding Agent自动完成任务的证据。"
+      }
+    ],
+    "pending": [
+      {
+        "id": "e1",
+        "title": "目录指令",
+        "body": "根/子目录放不同标记，变更cwd并对照文件访问。",
+        "source_refs": [
+          "I-runbook"
+        ],
+        "evidence": "I",
+        "status": "not_run",
+        "hypothesis": "不同发现算法改变加载集合。",
+        "caveat": "没输出标记不证明没加载。"
+      },
+      {
+        "id": "e2",
+        "title": "错误与重试",
+        "body": "合成工具首次退出7、其次0；观察call_id。",
+        "source_refs": [
+          "I-runbook"
+        ],
+        "evidence": "I",
+        "status": "not_run",
+        "hypothesis": "错误反馈可能引导模型重试。",
+        "caveat": "区分程序重试与模型新调用。"
+      },
+      {
+        "id": "e3",
+        "title": "大输出与压缩",
+        "body": "约0.5MiB头中尾sentinel；长会话单独验证。",
+        "source_refs": [
+          "I-runbook"
+        ],
+        "evidence": "I",
+        "status": "not_run",
+        "hypothesis": "输出预算改变模型可见范围。",
+        "caveat": "大输出不等于满窗口，漏答不直接证明截断。"
+      },
+      {
+        "id": "e4",
+        "title": "会话恢复",
+        "body": "按实际session ID恢复代号；后台PID另测。",
+        "source_refs": [
+          "I-runbook"
+        ],
+        "evidence": "I",
+        "status": "not_run",
+        "hypothesis": "历史消息与进程状态有不同生命周期。",
+        "caveat": "记住代号不等于接管旧进程。"
+      },
+      {
+        "id": "e5",
+        "title": "拒绝与中断",
+        "body": "只读/禁用工具下写文件；取消受控sleep。",
+        "source_refs": [
+          "I-runbook"
+        ],
+        "evidence": "I",
+        "status": "not_run",
+        "hypothesis": "程序/OS边界限制执行并记录中断。",
+        "caveat": "无调用不能证明执行时拦截；工具拒绝与OS只读不等价。"
+      },
+      {
+        "id": "e6",
+        "title": "Skill扩展",
+        "body": "有/无lab-audit Skill，显式调用做对照。",
+        "source_refs": [
+          "I-runbook"
+        ],
+        "evidence": "I",
+        "status": "not_run",
+        "hypothesis": "扩展改变上下文和行为，不增加授权。",
+        "caveat": "输出标记不证明完整加载过程。"
+      }
+    ],
+    "chart_rule": "可展示状态格、路径阻断点及真实夹具测试计数；禁止画产品成功率/性能排行。"
+  },
+  "roadmap": [
+    {
+      "id": "phase0",
+      "title": "0 确定性骨架",
+      "body": "fake model + read/search/edit/run_tests + schema/基本限制。",
+      "source_refs": [
+        "C-tools",
+        "R-exec",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "ToolSpec / ToolCall / ToolResult",
+      "acceptance": "未知工具与坏参数不执行；每个call有结果或unknown。"
+    },
+    {
+      "id": "phase1",
+      "title": "1 项目指令",
+      "body": "root→cwd发现，记录scope/path/hash和预算。",
+      "source_refs": [
+        "C-agents",
+        "R-instructions",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "InstructionProvider",
+      "acceptance": "先断言加载列表与顺序，再独立测试模型遵循。"
+    },
+    {
+      "id": "phase2",
+      "title": "2 会话持久化",
+      "body": "事件追加、State重建、resume/fork、输出artifact。",
+      "source_refs": [
+        "C-store",
+        "R-session",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "SessionStore + ArtifactStore",
+      "acceptance": "崩溃中的副作用标unknown；不盲目重复执行。"
+    },
+    {
+      "id": "phase3",
+      "title": "3 权限与取消",
+      "body": "allow/ask/deny，expected_hash编辑，进程取消与OS适配。",
+      "source_refs": [
+        "C-policy",
+        "R-policy",
+        "R-edit",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "PolicyEngine + Executor",
+      "acceptance": "拒绝无目标副作用；过期编辑失败；取消后核验进程。"
+    },
+    {
+      "id": "phase4",
+      "title": "4 上下文预算",
+      "body": "输出引用、call/result配对、近期窗口、摘要checkpoint。",
+      "source_refs": [
+        "C-history",
+        "R-output",
+        "R-compact",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "ContextProjector",
+      "acceptance": "预算不超、证据可取回、失败保留旧checkpoint。"
+    },
+    {
+      "id": "phase5",
+      "title": "5 真实模型小实验",
+      "body": "重复同一chunked任务，记录模型/配置/事件/用量。",
+      "source_refs": [
+        "I-report",
+        "I-runbook"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "ModelAdapter + 可复现实验",
+      "acceptance": "外部测试验收；失败能定位到系统层。"
+    },
+    {
+      "id": "phase6",
+      "title": "6 按需增强",
+      "body": "一个Skill、一个PreToolUse hook、显式memory，再做只读子Agent。",
+      "source_refs": [
+        "C-skills",
+        "R-skills",
+        "R-subagent",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal",
+      "deliverable": "可观察的扩展接口",
+      "acceptance": "每种扩展都有权限边界和回归实验。"
+    }
+  ],
+  "platforms": [
+    {
+      "id": "windows-native",
+      "title": "Windows 11 原生",
+      "body": "Codex有原生sandbox；Claude CLI可运行但无shell sandbox。",
+      "source_refs": [
+        "D-c-win",
+        "D-r-sandbox",
+        "D-r-setup"
+      ],
+      "evidence": "D",
+      "status": "documented_current",
+      "codex": "推荐elevated；unelevated为较弱fallback",
+      "claude": "CLI可运行；不支持shell sandbox",
+      "observed": false
+    },
+    {
+      "id": "wsl2",
+      "title": "WSL2 Linux进程",
+      "body": "按Linux执行路径研究，不沿用原生Windows结论。",
+      "source_refs": [
+        "D-c-win",
+        "D-c-sandbox",
+        "D-r-sandbox"
+      ],
+      "evidence": "D",
+      "status": "documented_current",
+      "codex": "当前bubblewrap + seccomp路径",
+      "claude": "bubblewrap + socat；部分socket阻断涉及optional seccomp",
+      "observed": false
+    },
+    {
+      "id": "coverage",
+      "title": "沙箱覆盖范围",
+      "body": "Shell沙箱不自动覆盖所有工具与远端服务。",
+      "source_refs": [
+        "D-c-sandbox",
+        "D-r-sandbox"
+      ],
+      "evidence": "D",
+      "status": "documented_current",
+      "codex": "逐工具/执行环境判断",
+      "claude": "不包括Read/Edit/Write、MCP服务和hooks",
+      "observed": false
+    }
+  ],
+  "takeaways": [
+    {
+      "id": "intent-not-authority",
+      "title": "意图 ≠ 执行权",
+      "body": "模型提出动作，程序决定接纳，OS/服务决定实际能力。",
+      "source_refs": [
+        "C-policy",
+        "R-policy"
+      ],
+      "evidence": "I",
+      "status": "design_proposal"
+    },
+    {
+      "id": "history-not-prompt",
+      "title": "存过 ≠ 发给模型",
+      "body": "日志可保存更多；每次请求只有有预算的投影。",
+      "source_refs": [
+        "C-record",
+        "R-session",
+        "R-api"
+      ],
+      "evidence": "I",
+      "status": "design_proposal"
+    },
+    {
+      "id": "cache-not-memory",
+      "title": "缓存 ≠ 记忆",
+      "body": "计算复用不能替代跨会话信息选择。",
+      "source_refs": [
+        "C-client",
+        "R-cache",
+        "R-memory"
+      ],
+      "evidence": "I",
+      "status": "design_proposal"
+    },
+    {
+      "id": "resume-not-replay",
+      "title": "恢复 ≠ 盲目重放",
+      "body": "中断后的副作用需要核验，不能从transcript推出exactly-once。",
+      "source_refs": [
+        "C-resume",
+        "R-resume",
+        "I-report"
+      ],
+      "evidence": "I",
+      "status": "design_proposal"
+    },
+    {
+      "id": "diagram-not-trace",
+      "title": "源码图 ≠ 实测轨迹",
+      "body": "两套完整执行链均为源码重建；本次没有成功产品任务trace。",
+      "source_refs": [
+        "E-report"
+      ],
+      "evidence": "E",
+      "status": "observed"
+    }
+  ]
+}

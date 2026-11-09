@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/candidate.json",
+    "sha256": "a6634bb70a241806c8b65f3fbfc8084716747a72b96f6d89604e2b378dc8c095",
+    "bytes": 7424
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html",
+    "sha256": "25cb964930d3e13c64c920fd39f6a274e19db497117dacece1fe116ca274d890",
+    "bytes": 851643
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/review-2/codex.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/review-2/codex.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/review-2/codex.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1363,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

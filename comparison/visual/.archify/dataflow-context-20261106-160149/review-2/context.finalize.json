@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "startedAt": "2026-11-06T16:18:13.318Z",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/candidate.json",
+    "sha256": "118ef51b5789ba91b55419b614ec59e0f45bbdcf78c6afd9a675908338823a75",
+    "bytes": 4508
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+    "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+    "bytes": 842717
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "dataflow",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/candidate.json",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "118ef51b5789ba91b55419b614ec59e0f45bbdcf78c6afd9a675908338823a75",
+          "bytes": 4508
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 389,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "dataflow",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/candidate.json",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "44872d9a-1180-4474-b09a-59691d047da0",
+        "ok": true,
+        "command": "deliver",
+        "type": "dataflow",
+        "input": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/candidate.json",
+        "output": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+        "specification": {
+          "sha256": "118ef51b5789ba91b55419b614ec59e0f45bbdcf78c6afd9a675908338823a75",
+          "bytes": 4508
+        },
+        "artifact": {
+          "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+          "bytes": 842717
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 190,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "check",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+        "artifact": {
+          "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+          "bytes": 842717
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 1,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 6,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.095505617977528,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 2,
+            "maxStretch": 1.271,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 16,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [
+              {
+                "left": {
+                  "from": "artifacts",
+                  "to": "project",
+                  "label": "预览与引用",
+                  "collectionIndex": 1,
+                  "artifactIndex": 2
+                },
+                "right": {
+                  "from": "events",
+                  "to": "summary",
+                  "label": "预算不足时",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "point": [
+                  207.5,
+                  455
+                ]
+              }
+            ],
+            "detours": [
+              {
+                "relationship": {
+                  "from": "artifacts",
+                  "to": "project",
+                  "label": "预览与引用",
+                  "collectionIndex": 1,
+                  "artifactIndex": 2
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "from": "view",
+                  "to": "request",
+                  "label": "配对消息",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "bends": 4,
+                "stretch": 1.271
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": null,
+            "requestedTargetMet": null,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "events"
+            },
+            "minimumSourceTextPx": 7,
+            "minimumProjectedTextPx": 6.095505617977528,
+            "semanticTextCount": 33
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "44872d9a-1180-4474-b09a-59691d047da0"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 341,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/tools/archify/archify/bin/archify.mjs",
+        "browser-check",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "44872d9a-1180-4474-b09a-59691d047da0",
+        "artifact": {
+          "path": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+          "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+          "bytes": 842717
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "/workspace/harness-lab/comparison/visual/qa/chromium-local-qa.sh"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/browser-check-runtime",
+            "severity": "error",
+            "message": "browser-check could not complete its Chrome inspection.",
+            "subject": {
+              "artifact": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html"
+            },
+            "evidence": {
+              "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+            },
+            "supportedFixes": [
+              "resolve the reported Chrome inspection error, then rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2",
+          "receipt": "context.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2/context.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2/context.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2/context.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-06T16:18:14.314Z",
+  "durationMs": 996,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-unavailable"
+  }
+}

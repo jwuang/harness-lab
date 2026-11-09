@@ -1,0 +1,24 @@
+test_exact_chunks (test_chunking.ChunkingTests.test_exact_chunks) ... ok
+test_remainder_is_preserved (test_chunking.ChunkingTests.test_remainder_is_preserved) ... FAIL
+
+======================================================================
+FAIL: test_remainder_is_preserved (test_chunking.ChunkingTests.test_remainder_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/harness-lab/comparison/experiments/codex/tests/test_chunking.py", line 10, in test_remainder_is_preserved
+    self.assertEqual(chunked([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])
+AssertionError: Lists differ: [[1, 2], [3, 4]] != [[1, 2], [3, 4], [5]]
+
+Second list contains 1 additional elements.
+First extra element 2:
+[5]
+
+- [[1, 2], [3, 4]]
++ [[1, 2], [3, 4], [5]]
+?                ++++ +
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)

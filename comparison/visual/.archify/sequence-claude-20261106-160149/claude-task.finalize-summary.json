@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/candidate.json",
+    "sha256": "a3aaf52d44a71188118a3ee782709b7ce7a8d49dfca0ac1c180e7adf42a362fd",
+    "bytes": 7337
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/claude-task.html",
+    "sha256": "cddd12e8685c12392c7cbad75bbba335cdab000ff77684ea9308f4ef7829ccb4",
+    "bytes": 846163
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/claude-task.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[5709:5709:1106/160829.359649:ERROR:third_party/crashpad/crashpad/util/file/filesystem_posix.cc:63] mkdir : No such file or directory (2)\nchrome_crashpad_handler: --database is required\nTry 'chrome_crashpad_handler --help' for more information.\n[5709:5709:1106/160829.361387:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:172] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /usr/lib/chromium/chrome-sandbox is owned by root and has mode 4755.\nChrome transport: Node v24.22.1, libuv 1.52.1, linux; pid=5709, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=0, messages=0, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=1, writtenBytes=50, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/claude-task.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/claude-task.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/sequence-claude-20261106-160149/claude-task.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 770,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

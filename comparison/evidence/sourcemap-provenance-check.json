@@ -1,0 +1,31 @@
+{
+  "fetched_at": "2026-11-06T15:02:28.612930+00:00",
+  "registry_url": "https://registry.npmjs.org/@anthropic-ai/claude-code/2.1.88",
+  "registry_error": "HTTP Error 404: Not Found",
+  "archive_has_source_map": true,
+  "extracted_map_matches_archive": true,
+  "selected_source_checks": [
+    {
+      "file": "src/main.tsx",
+      "map_matches": [
+        "../src/main.tsx"
+      ],
+      "content_equal": true
+    },
+    {
+      "file": "src/query.ts",
+      "map_matches": [
+        "../src/query.ts"
+      ],
+      "content_equal": true
+    },
+    {
+      "file": "src/tools.ts",
+      "map_matches": [
+        "../node_modules/@ant/computer-use-mcp/src/tools.ts",
+        "../src/tools.ts"
+      ],
+      "content_equal": true
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/candidate.json",
+    "sha256": "118ef51b5789ba91b55419b614ec59e0f45bbdcf78c6afd9a675908338823a75",
+    "bytes": 4508
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html",
+    "sha256": "5f96d4edf6a6c0dadff9d9f68f7b0f600059a886acafb93aa2a5794df496240e",
+    "bytes": 842717
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/context.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2/context.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2/context.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/dataflow-context-20261106-160149/review-2/context.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 996,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

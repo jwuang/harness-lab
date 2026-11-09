@@ -1,0 +1,185 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "工具状态与崩溃恢复 · 迁移设计",
+    "locale": "zh-CN",
+    "output": ".archify/lifecycle-recovery-20261106-160149/recovery.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "proposed",
+    "authorized",
+    "running",
+    "succeeded"
+  ],
+  "states": [
+    {
+      "id": "proposed",
+      "type": "start",
+      "label": "已提出",
+      "sublabel": "记录调用意图",
+      "tag": "proposed",
+      "step": "01"
+    },
+    {
+      "id": "authorized",
+      "type": "decision",
+      "label": "已授权",
+      "sublabel": "校验与审批通过",
+      "tag": "authorized",
+      "step": "02"
+    },
+    {
+      "id": "running",
+      "type": "active",
+      "label": "执行中",
+      "sublabel": "执行前记录 started",
+      "tag": "running",
+      "step": "03"
+    },
+    {
+      "id": "succeeded",
+      "type": "success",
+      "label": "已完成",
+      "sublabel": "保存结果与证据",
+      "tag": "succeeded",
+      "step": "04"
+    },
+    {
+      "id": "denied",
+      "type": "failure",
+      "label": "已拒绝",
+      "sublabel": "没有发起执行",
+      "tag": "denied"
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "执行失败",
+      "sublabel": "检查可能的副作用",
+      "tag": "failed"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "已取消",
+      "sublabel": "取消不等于回滚",
+      "tag": "cancelled"
+    },
+    {
+      "id": "unknown",
+      "type": "waiting",
+      "label": "结果未知",
+      "sublabel": "缺少完成记录",
+      "tag": "unknown"
+    },
+    {
+      "id": "inspect",
+      "type": "decision",
+      "label": "核验真实状态",
+      "sublabel": "文件 进程 远端查询",
+      "tag": "reconcile"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "proposed",
+      "to": "authorized",
+      "label": "策略允许"
+    },
+    {
+      "from": "authorized",
+      "to": "running",
+      "label": "开始执行"
+    },
+    {
+      "from": "running",
+      "to": "succeeded",
+      "label": "记录成功"
+    },
+    {
+      "from": "proposed",
+      "to": "denied",
+      "label": "校验或审批拒绝",
+      "variant": "security"
+    },
+    {
+      "from": "running",
+      "to": "failed",
+      "label": "确认失败",
+      "variant": "security"
+    },
+    {
+      "from": "running",
+      "to": "cancelled",
+      "label": "确认终止"
+    },
+    {
+      "from": "running",
+      "to": "unknown",
+      "label": "崩溃后恢复",
+      "variant": "dashed"
+    },
+    {
+      "from": "unknown",
+      "to": "inspect",
+      "label": "先查询证据"
+    },
+    {
+      "from": "inspect",
+      "to": "succeeded",
+      "label": "确认已完成"
+    },
+    {
+      "from": "inspect",
+      "to": "authorized",
+      "label": "可重试且重新授权"
+    },
+    {
+      "from": "inspect",
+      "to": "unknown",
+      "label": "仍无法确认"
+    },
+    {
+      "from": "failed",
+      "to": "proposed",
+      "label": "修正后新请求"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "概念抽象",
+      "items": [
+        "这是 Mini Coding Agent 的建议状态机，不声称两产品实现完全相同。",
+        "恢复日志可以重建语义状态；不会复活旧 PID、Promise 或任意网络连接。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "最重要的未知状态",
+      "items": [
+        "动作发生后、结果落盘前崩溃：副作用可能存在。",
+        "unknown 不可直接当 failed 重放；先检查磁盘或远端状态。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "保证的边界",
+      "items": [
+        "本地日志去重不等于外部动作 exactly-once。",
+        "重试需要幂等设计和重新授权；取消不保证撤销已完成的动作。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "研究依据",
+      "items": [
+        "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/session/mod.rs#L1735-L1806",
+        "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/utils/sessionRestore.ts#L409-L500",
+        "概念图为研究结论的迁移设计；以上来源不等于两产品完整实现完全相同。"
+      ]
+    }
+  ]
+}

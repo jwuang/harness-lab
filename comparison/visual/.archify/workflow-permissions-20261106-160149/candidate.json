@@ -1,0 +1,228 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "工具权限关卡 · 概念抽象",
+    "locale": "zh-CN",
+    "output": ".archify/workflow-permissions-20261106-160149/permissions.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "request",
+      "label": "请求与结果 · Harness"
+    },
+    {
+      "id": "review",
+      "label": "授权决策 · 程序与审批者",
+      "variant": "exception"
+    },
+    {
+      "id": "local",
+      "label": "本地执行 · 按工具配置 OS 沙箱"
+    },
+    {
+      "id": "remote",
+      "label": "远端执行 · 独立服务边界"
+    }
+  ],
+  "mainPath": [
+    "intent",
+    "schema",
+    "policy",
+    "localexec",
+    "post",
+    "result"
+  ],
+  "nodes": [
+    {
+      "id": "intent",
+      "lane": "request",
+      "col": 0,
+      "type": "external",
+      "label": "模型意图",
+      "sublabel": "工具名与参数"
+    },
+    {
+      "id": "schema",
+      "lane": "request",
+      "col": 1,
+      "type": "backend",
+      "label": "校验请求",
+      "sublabel": "schema 与值"
+    },
+    {
+      "id": "policy",
+      "lane": "request",
+      "col": 2,
+      "type": "security",
+      "label": "权限策略",
+      "sublabel": "allow / ask / deny"
+    },
+    {
+      "id": "post",
+      "lane": "request",
+      "col": 4,
+      "type": "backend",
+      "label": "执行后处理",
+      "sublabel": "Hook 与编码"
+    },
+    {
+      "id": "result",
+      "lane": "request",
+      "col": 5,
+      "type": "messagebus",
+      "label": "结果回填",
+      "sublabel": "关联调用 ID"
+    },
+    {
+      "id": "ask",
+      "lane": "review",
+      "col": 2,
+      "type": "security",
+      "label": "等待审批",
+      "sublabel": "未获批不执行"
+    },
+    {
+      "id": "denied",
+      "lane": "review",
+      "col": 1,
+      "type": "security",
+      "label": "拒绝并回填",
+      "sublabel": "不发起任何动作"
+    },
+    {
+      "id": "localexec",
+      "lane": "local",
+      "col": 3,
+      "type": "backend",
+      "label": "本地工具",
+      "sublabel": "按授权与隔离执行"
+    },
+    {
+      "id": "remoteexec",
+      "lane": "remote",
+      "col": 3,
+      "type": "cloud",
+      "label": "远端 MCP",
+      "sublabel": "服务端独立授权"
+    }
+  ],
+  "edges": [
+    {
+      "id": "intent-schema",
+      "from": "intent",
+      "to": "schema",
+      "label": "提出"
+    },
+    {
+      "id": "schema-policy",
+      "from": "schema",
+      "to": "policy",
+      "label": "有效"
+    },
+    {
+      "id": "schema-denied",
+      "from": "schema",
+      "to": "denied",
+      "label": "无效",
+      "variant": "security",
+      "role": "error",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "drop"
+    },
+    {
+      "id": "policy-denied",
+      "from": "policy",
+      "to": "denied",
+      "label": "deny",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "policy-ask",
+      "from": "policy",
+      "to": "ask",
+      "label": "ask",
+      "variant": "security"
+    },
+    {
+      "id": "ask-policy",
+      "from": "ask",
+      "to": "policy",
+      "label": "获批后复核",
+      "variant": "security",
+      "role": "return"
+    },
+    {
+      "id": "ask-denied",
+      "from": "ask",
+      "to": "denied",
+      "label": "未批准",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "policy-local",
+      "from": "policy",
+      "to": "localexec",
+      "label": "allow 本地",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "policy-remote",
+      "from": "policy",
+      "to": "remoteexec",
+      "label": "allow 远端",
+      "variant": "emphasis"
+    },
+    {
+      "id": "local-post",
+      "from": "localexec",
+      "to": "post",
+      "label": "实际结果"
+    },
+    {
+      "id": "remote-post",
+      "from": "remoteexec",
+      "to": "post",
+      "label": "服务结果"
+    },
+    {
+      "id": "post-result",
+      "from": "post",
+      "to": "result",
+      "label": "成功或失败"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "读图边界",
+      "items": [
+        "迁移设计的概念抽象，不是任一产品完整调用栈。",
+        "模型提出意图；程序和审批者决定授权；OS 与服务实施实际边界。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "执行后的限制",
+      "items": [
+        "PostToolUse 拒绝结果不能撤销已经发生的副作用。",
+        "本地 Shell 沙箱不会自动覆盖远端 MCP、所有 Hooks 或整个 CLI。"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "固定证据入口",
+      "items": [
+        "https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/tools/orchestrator.rs#L133-L239",
+        "https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/restored-src/src/services/tools/toolExecution.ts#L599",
+        "概念图为研究结论的迁移设计；以上来源不等于两产品完整实现完全相同。"
+      ]
+    }
+  ]
+}

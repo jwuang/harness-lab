@@ -1,0 +1,3 @@
+*.zip binary
+comparison/visual/index.html linguist-generated=true
+comparison/visual/.archify/**/*.html linguist-generated=true

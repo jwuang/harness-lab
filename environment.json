@@ -1,0 +1,39 @@
+{
+  "recorded_at": "2026-11-06T13:33:36.831386+00:00",
+  "purpose": "Separate analysis of Codex and Claude Code harnesses",
+  "sources": {
+    "codex": {
+      "path": "/workspace/harness-lab/codex/repo",
+      "url": "https://github.com/openai/codex.git",
+      "commit": "ad1dbba32db4b0204d2f769c762f329dc37c8895",
+      "shallow": true
+    },
+    "claude-code": {
+      "path": "/workspace/harness-lab/claude-code/repo",
+      "url": "https://github.com/anthropics/claude-code.git",
+      "commit": "90380efca7f9d73e206fac453f841b6acd664f4d",
+      "shallow": true
+    },
+    "claude-code-sourcemap": {
+      "path": "/workspace/harness-lab/claude-code/sourcemap",
+      "url": "https://github.com/jwuang/claude-code-sourcemap.git",
+      "commit": "a8a678cb6244e6770e1e421767ff0987a1d95549",
+      "shallow": true,
+      "recorded_at": "2026-11-06T14:46:57.153481+00:00",
+      "declared_version": "2.1.88",
+      "provenance": "User-selected unofficial reconstruction from npm package source map, per repository README.",
+      "source_path": "/workspace/harness-lab/claude-code/sourcemap/restored-src/src"
+    }
+  },
+  "tools": {
+    "git": "/usr/local/bin/git",
+    "rg": "/usr/local/bin/rg",
+    "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "npm": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/npm",
+    "python3": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "jq": "/usr/bin/jq",
+    "rustc": null,
+    "cargo": null
+  },
+  "setup_scope": "Repository reading and static analysis; CLI installation, build dependencies, authentication and model calls are not configured."
+}

@@ -1,0 +1,55 @@
+{
+  "codex-version": {
+    "command": [
+      "/opt/codex/bin/codex",
+      "--version"
+    ],
+    "returncode": 0
+  },
+  "codex-help": {
+    "command": [
+      "/opt/codex/bin/codex",
+      "--help"
+    ],
+    "returncode": 0
+  },
+  "codex-exec-help": {
+    "command": [
+      "/opt/codex/bin/codex",
+      "exec",
+      "--help"
+    ],
+    "returncode": 0
+  },
+  "codex-resume-help": {
+    "command": [
+      "/opt/codex/bin/codex",
+      "exec",
+      "resume",
+      "--help"
+    ],
+    "returncode": 0
+  },
+  "codex-login-status": {
+    "command": [
+      "/opt/codex/bin/codex",
+      "login",
+      "status"
+    ],
+    "returncode": 0
+  },
+  "baseline": {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "returncode": 1
+  },
+  "claude_available": null,
+  "timestamp": "2026-11-06T15:01:41.028563+00:00"
+}

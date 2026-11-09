@@ -1,0 +1,13 @@
+{
+  "report_sections": 8,
+  "named_references": 71,
+  "mermaid_diagrams": 5,
+  "markdown_fences_balanced": true,
+  "local_links_exist": true,
+  "source_repositories": {
+    "codex": "clean",
+    "claude-public": "clean",
+    "claude-restored": "clean"
+  },
+  "rendered_mermaid_preview_checked": false
+}

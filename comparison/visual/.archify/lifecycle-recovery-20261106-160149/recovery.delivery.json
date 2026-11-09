@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "daa37db2-4310-4bb5-9cbb-e2e024d6fbf9",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/lifecycle-recovery-20261106-160149/recovery.html",
+  "specification": {
+    "sha256": "5e4b1ba1e780d6a0bc5866b99e856290772047d9e31e25691ccde9bc4049129e",
+    "bytes": 4447
+  },
+  "artifact": {
+    "sha256": "d25acaf01dfe31ff175eff7d54e658a07c82dd21f6b37323bc770cdea7c02af6",
+    "bytes": 847804
+  }
+}

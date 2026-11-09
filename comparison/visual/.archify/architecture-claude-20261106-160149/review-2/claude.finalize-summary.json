@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/candidate.json",
+    "sha256": "1de05ecbc994dc36fac21c4f250136118ea64504ec3878ef93a37b71c554471a",
+    "bytes": 7402
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/claude.html",
+    "sha256": "78a975086aaa7de329195f3166522aa83baac390addce3e62683a6ba704b8ba9",
+    "bytes": 853205
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/claude.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/review-2/claude.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/review-2/claude.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-claude-20261106-160149/review-2/claude.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1390,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

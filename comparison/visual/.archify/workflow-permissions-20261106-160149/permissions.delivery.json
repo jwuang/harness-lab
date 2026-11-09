@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e2858009-5d7e-4d7d-9471-e545ec8cdd2a",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/workflow-permissions-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/workflow-permissions-20261106-160149/permissions.html",
+  "specification": {
+    "sha256": "223b7fc3826fd3d29ff7a727f59998155872c9e0016d2736330ae931989d94e8",
+    "bytes": 5174
+  },
+  "artifact": {
+    "sha256": "10f916968a1771c6af75294b288d9992f1ddbc6253ed42a4a7f71a28f14ebc83",
+    "bytes": 846901
+  }
+}

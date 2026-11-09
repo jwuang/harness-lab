@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8a7f003b-0caa-4262-8ce8-d77a198d3dd9",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/architecture-codex-20261106-160149/codex.html",
+  "specification": {
+    "sha256": "a6634bb70a241806c8b65f3fbfc8084716747a72b96f6d89604e2b378dc8c095",
+    "bytes": 7424
+  },
+  "artifact": {
+    "sha256": "25cb964930d3e13c64c920fd39f6a274e19db497117dacece1fe116ca274d890",
+    "bytes": 851643
+  }
+}

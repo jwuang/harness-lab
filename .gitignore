@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+.env
+.env.*
+!.env.example
+/comparison/experiments/observations/
+
+# Archify temporary delivery staging
+.archify-delivery-*/

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/candidate.json",
+    "sha256": "d28207ef7d1037f5a731f79673a1c93e3afa9b1a82efc5fcbac7d20c06fd1dd5",
+    "bytes": 5932
+  },
+  "artifact": {
+    "path": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+    "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+    "bytes": 855400
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html"
+      },
+      "evidence": {
+        "reason": "Chrome navigation failed: net::ERR_BLOCKED_BY_ADMINISTRATOR"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3/mini-agent.finalize.json",
+    "summaryReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3/mini-agent.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/review-3/mini-agent.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1026,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

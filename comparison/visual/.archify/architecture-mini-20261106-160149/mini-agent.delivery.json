@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c34f7c58-7f5f-41eb-9acd-589a2444472d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/candidate.json",
+  "output": "/workspace/harness-lab/comparison/visual/.archify/architecture-mini-20261106-160149/mini-agent.html",
+  "specification": {
+    "sha256": "d28207ef7d1037f5a731f79673a1c93e3afa9b1a82efc5fcbac7d20c06fd1dd5",
+    "bytes": 5932
+  },
+  "artifact": {
+    "sha256": "ac5ba983d77a5ca57c481150acc4c8bc753ee08f82863063ecd0ce37e2c86885",
+    "bytes": 855400
+  }
+}
