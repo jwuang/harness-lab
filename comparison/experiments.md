@@ -57,3 +57,16 @@ def chunked(items, size):
 本次可观察的是 CLI version/help/status、初始化错误、Python测试结果和文件状态；没有真实模型请求、工具调用ID、模型token用量或缓存命中率。设计好的 JSONL trace 也不自动暴露完整系统提示或服务端状态。不得使用模型私有推理作为轨迹。
 
 后续比较应固定或记录模型、effort、CLI版本、配置、文件系统、权限、网络、上下文长度和缓存冷热；每种条件至少重复多次。即便完整任务跑通，也只能说明该配置与该任务下的行为，不能据一次成败排名产品或将模型能力全部归因于 Harness。
+
+## 2026-12-04：Pi 与 DSH 的工具结果恢复
+
+在同一个合成 read 调用的三个中断位置，直接运行 Pi 的 `transformMessages` 与 DSH 的 `interruptedTurnClosers`。运行环境为 Bun 1.3.14，只依赖两个源码子模块，不调用模型。两次缺少结果时 Pi 均产生带原 ID 的错误结果；DSH 按开始记录的有无返回 `TOOL_NOT_STARTED` 或 `TOOL_OUTCOME_UNKNOWN`。已有结果时两者都保留原结果。将修复事件接回 DSH 历史再次恢复，每组均无新增事件。[逐项结果](experiments/tool-result-recovery.json) · [输入与断言](experiments/tool-result-recovery.mjs)
+
+从仓库根目录复现：
+
+```bash
+git submodule update --init pi-agent/repo deepseek-harness/repo
+bun --no-install comparison/experiments/tool-result-recovery.mjs
+```
+
+这项实验覆盖请求投影与会话恢复中的函数决策。11 月的六组 CLI 行为实验继续采用原记录中的执行状态。

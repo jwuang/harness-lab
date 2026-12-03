@@ -1,5 +1,6 @@
 {
   "research_date": "2026-11-06",
+  "extension_date": "2026-12-04",
   "prepared_for_github": "2026-11-09",
   "repositories": [
     {
@@ -21,6 +22,20 @@
       "path": "tools/archify",
       "url": "https://github.com/tt-a1i/archify.git",
       "commit": "a4065941f12be7967436261d9934784e381d423c"
+    },
+    {
+      "path": "pi-agent/repo",
+      "url": "https://github.com/earendil-works/pi.git",
+      "tag": "v1.8.0",
+      "commit": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "research_date": "2026-12-04"
+    },
+    {
+      "path": "deepseek-harness/repo",
+      "url": "https://github.com/deepseek-ai/deepseek-harness.git",
+      "tag": "dsh-v0.2.3-alpha.3",
+      "commit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+      "research_date": "2026-12-04"
     }
   ],
   "source_note": "Claude Code sourcemap is an unofficial reconstruction whose repository declares version 2.1.88; provenance limits are preserved in the report."

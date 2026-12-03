@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3e00ff44-b95b-4ffa-9ba1-4518805330c4",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/candidate.json",
+  "output": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/pi-task.html",
+  "specification": {
+    "sha256": "d9e5986ca26696153acfe1ed14c88899eb22b411b2d0f71d183d99095056d1ab",
+    "bytes": 5876
+  },
+  "artifact": {
+    "sha256": "89eff99b4fd9d34004ee90b1932b48578e48ea09f5682599c5efa551822d13b9",
+    "bytes": 839825
+  }
+}

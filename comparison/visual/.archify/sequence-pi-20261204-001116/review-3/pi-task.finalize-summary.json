@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/candidate.json",
+    "sha256": "d9e5986ca26696153acfe1ed14c88899eb22b411b2d0f71d183d99095056d1ab",
+    "bytes": 5876
+  },
+  "artifact": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/pi-task.html",
+    "sha256": "89eff99b4fd9d34004ee90b1932b48578e48ea09f5682599c5efa551822d13b9",
+    "bytes": 839825
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/review-3/pi-task.finalize.json",
+    "summaryReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/review-3/pi-task.finalize-summary.json",
+    "browserCheckReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-pi-20261204-001116/review-3/pi-task.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-03T16:15:40.245Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-03T16:15:40.245Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5782,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

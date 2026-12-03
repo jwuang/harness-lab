@@ -1,8 +1,17 @@
 {
-  "archify_diagrams": 8,
+  "research_date": "2026-12-04",
+  "archify_diagrams": 12,
   "static_gates": "all_pass",
   "diagram_hashes_match_embedded_manifest": true,
-  "dom_interaction_checks": 14,
-  "browser_visual_review": "blocked_by_environment_navigation_policy",
-  "standalone_html_bytes": 9230499
+  "dom_interaction_checks": 17,
+  "individual_archify_browser_gates": {
+    "extension_passed": 4,
+    "baseline_recorded_as_blocked": 8
+  },
+  "offline_reader_browser_checks": {
+    "passed": 12,
+    "receipt": "extension-browser-check.json"
+  },
+  "standalone_html_bytes": 13774477,
+  "standalone_html_sha256": "9b4bf7cde4f99a48c384c81fd879a17219ad5554a1add55b01db39ce98b05f1a"
 }

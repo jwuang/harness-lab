@@ -2,7 +2,7 @@
   "schema_version": 1,
   "meta": {
     "title": "从 Agent Loop 到 Coding Agent",
-    "subtitle": "Codex CLI × Claude Code · 证据驱动的交互图解",
+    "subtitle": "Codex CLI、Claude Code、Pi 与 DeepSeek Harness",
     "research_date": "2026-11-06",
     "language": "zh-CN",
     "source_report": "REPORT.md",
@@ -18,7 +18,8 @@
       "证据细节可折叠，版本边界常驻可见。",
       "不使用成功率雷达图或无基准的性能条形图。",
       "上下文图使用语义层级；cache在旁路而非memory层。"
-    ]
+    ],
+    "extension_date": "2026-12-04"
   },
   "evidence_types": [
     {
@@ -510,6 +511,360 @@
       "evidence": "I",
       "label": "未执行实验步骤",
       "scope": "本次本地研究记录"
+    },
+    "P-version": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/package.json#L1-L11",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "CLI 包与版本"
+    },
+    "P-interfaces": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/README.md#L13-L21",
+      "evidence": "D",
+      "scope": "Pi v1.8.0 · 随版本文档",
+      "label": "入口、扩展与子 Agent 的范围"
+    },
+    "P-print": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/modes/print-mode.ts#L130-L145",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "print 入口提交用户输入"
+    },
+    "P-sdk": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/sdk.ts#L191-L212",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "创建会话并重建活动上下文"
+    },
+    "P-agent": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/sdk.ts#L403-L439",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "Agent、模型运行时与上下文转换"
+    },
+    "P-start": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session.ts#L1980-L2007",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "AgentSession 把准备好的消息交给 Agent"
+    },
+    "P-rules": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/resource-loader.ts#L262-L303",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "全局与祖先目录指令加载"
+    },
+    "P-defaults": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/settings-manager.ts#L86-L87",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "默认工具集"
+    },
+    "P-loop": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/agent/src/agent-loop.ts#L250-L302",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "模型返回、截断、工具批次与结束"
+    },
+    "P-queues": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/agent/src/agent-loop.ts#L295-L324",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "结束决定、steering 与 follow-up"
+    },
+    "P-request": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/agent/src/agent-loop.ts#L397-L417",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "上下文转换与流式模型调用"
+    },
+    "P-batch": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/agent/src/agent-loop.ts#L518-L533",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "按批选择串行或并行"
+    },
+    "P-gate": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/agent/src/agent-loop.ts#L723-L766",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "工具查找、参数校验与阻断"
+    },
+    "P-hook": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session.ts#L739-L767",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "将工具调用交给扩展钩子"
+    },
+    "P-edit": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/tools/edit.ts#L147-L202",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "同一文件变更队列与差异写入"
+    },
+    "P-event": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session.ts#L1237-L1259",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "将完成的消息写入会话条目"
+    },
+    "P-store": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/session-manager.ts#L1194-L1235",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "JSONL 首次写入、追加与失败回退"
+    },
+    "P-tree": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/session-manager.ts#L469-L514",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "从活动叶子构造压缩后的上下文"
+    },
+    "P-budget": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/compaction/compaction.ts#L264-L270",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "自动压缩的预算条件"
+    },
+    "P-compact": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session.ts#L3064-L3082",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "提交摘要与重新构建上下文"
+    },
+    "P-sessions": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/how-pi-works.md#L25-L49",
+      "evidence": "D",
+      "scope": "Pi v1.8.0 · 随版本文档",
+      "label": "分支、fork、入口与信任范围"
+    },
+    "P-trust": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/security.md#L25-L57",
+      "evidence": "D",
+      "scope": "Pi v1.8.0 · 随版本文档",
+      "label": "项目信任、扩展资源与操作系统权限"
+    },
+    "P-transport": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/api/openai-completions.ts#L1140-L1155",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "OpenAI Completions 适配器的消息变换"
+    },
+    "P-repair": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/api/transform-messages.ts#L179-L205",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "缺少结果时构造带原调用 ID 的错误消息"
+    },
+    "P-tail": {
+      "url": "https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/api/transform-messages.ts#L234-L255",
+      "evidence": "C",
+      "scope": "Pi v1.8.0 · 官方源码",
+      "label": "用户边界与列表尾的补齐时机"
+    },
+    "H-version": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/apps/cli/package.json#L1-L15",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "DSH 包、版本与入口"
+    },
+    "H-profile": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/architecture.md#L7-L27",
+      "evidence": "D",
+      "scope": "DSH 0.2.3-alpha.3 · 随版本文档",
+      "label": "Cordis 与启动配置层"
+    },
+    "H-headless": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/headless/src/index.ts#L357-L368",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "headless 建立或采用会话"
+    },
+    "H-follow": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/headless/src/index.ts#L395-L421",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "提交任务、等待空闲并刷新会话"
+    },
+    "H-services": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/base/cordis.patch.yml#L532-L567",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "默认工具注册表、循环与模型适配器"
+    },
+    "H-prestep": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L285-L310",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "生成本步的输入与工具视图"
+    },
+    "H-turn": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L323-L382",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "turn、step 与继续条件"
+    },
+    "H-stream": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L456-L479",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "记录请求并消费模型流"
+    },
+    "H-dispatch": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L547-L579",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "写入模型回复并分发工具调用"
+    },
+    "H-header": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L645-L686",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "按条件记录请求头与工具变化"
+    },
+    "H-projection": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L705-L724",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "从 Session 构造冻结的请求"
+    },
+    "H-batch": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/tools/src/batch.ts#L236-L268",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "登记工具开始、结果与来源序号"
+    },
+    "H-policy": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/tools/src/pipeline.ts#L261-L303",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "执行前事件、ask 与 guards"
+    },
+    "H-execute": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/tools/src/pipeline.ts#L333-L355",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "调用工具实现并结算"
+    },
+    "H-presets": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/base/cordis.patch.yml#L250-L286",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "沙箱与审批预设"
+    },
+    "H-mode": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/headless/cordis.patch.yml#L18-L39",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "一次性入口及工作区写入模式"
+    },
+    "H-standard": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/web-app/presets/standard.patch.yml#L11-L42",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "Standard 的 shell 与文件工具"
+    },
+    "H-minimal": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/web-app/presets/minimal.patch.yml#L17-L49",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "Minimal 的文件能力与持久终端"
+    },
+    "H-ptc": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/tool-registry-ptc/README.md#L26-L49",
+      "evidence": "D",
+      "scope": "DSH 0.2.3-alpha.3 · 随版本文档",
+      "label": "PTC 根注册表暴露 run_code"
+    },
+    "H-instruct": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/context/agent-instructions/src/index.ts#L330-L363",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "步骤准入时注入目录规则"
+    },
+    "H-rules": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/context/agent-instructions/src/config.ts#L11-L32",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "项目指令的文件候选与预算"
+    },
+    "H-storage": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/session/session-persistence-jsonl/src/storage.ts#L184-L211",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "JSONL 句柄的持久追加"
+    },
+    "H-base-store": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/base/cordis.patch.yml#L139-L150",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "基础配置挂载 JSONL 后端"
+    },
+    "H-cut": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/compaction/compaction-basic/src/region.ts#L119-L155",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "压缩选区保留工具对话边界"
+    },
+    "H-compact": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/compaction/compaction-basic/src/region.ts#L487-L518",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "摘要、替换区间与源事件"
+    },
+    "H-resume": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/index.ts#L795-L819",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "独占写入、恢复尾部与载入"
+    },
+    "H-repair": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/session/src/repair.ts#L124-L143",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "跟踪工具提议、开始和已有结果"
+    },
+    "H-unknown": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/session/src/repair.ts#L157-L193",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "根据开始记录选择错误码"
+    },
+    "H-closure": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/session/src/repair.ts#L80-L97",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "补齐 step 与 turn"
+    },
+    "H-subagent": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/base/cordis.patch.yml#L375-L406",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "基础组合中的子 Agent 实现与工具"
+    },
+    "E-recovery-probe": {
+      "path": "experiments/tool-result-recovery.json",
+      "evidence": "E",
+      "label": "三种中断位置的函数输出",
+      "scope": "2026-12-04 · Bun，合成历史，无模型调用"
+    },
+    "P-study": {
+      "path": "pi-agent.md",
+      "evidence": "I",
+      "label": "Pi 研究全文",
+      "scope": "2026-12-04 · 中文源码研究与固定引用"
+    },
+    "H-study": {
+      "path": "deepseek-harness.md",
+      "evidence": "I",
+      "label": "DeepSeek Harness 研究全文",
+      "scope": "2026-12-04 · 中文源码研究与固定引用"
+    },
+    "H-ptc-preset": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/bundle/web-app/presets/ptc.patch.yml#L123-L130",
+      "evidence": "C",
+      "scope": "DSH 0.2.3-alpha.3 · 官方源码",
+      "label": "Web PTC preset 挂载注册表"
     }
   },
   "versions": [
@@ -596,6 +951,34 @@
       "version": null,
       "commit": null,
       "boundary": "动态说明不是历史版本快照。"
+    },
+    {
+      "id": "pi-source",
+      "title": "Pi 官方源码",
+      "body": "v1.8.0",
+      "source_refs": [
+        "P-version"
+      ],
+      "evidence": "C",
+      "status": "source_confirmed",
+      "version": "1.8.0",
+      "commit": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "date": "2026-12-04",
+      "boundary": "官方发布标签与研究提交一致。"
+    },
+    {
+      "id": "dsh-source",
+      "title": "DeepSeek Harness 官方源码",
+      "body": "dsh-v0.2.3-alpha.3",
+      "source_refs": [
+        "H-version"
+      ],
+      "evidence": "C",
+      "status": "source_confirmed",
+      "version": "0.2.3-alpha.3",
+      "commit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+      "date": "2026-12-04",
+      "boundary": "开发者预览的 alpha 标签。工具和执行策略取决于 profile 与 preset。"
     }
   ],
   "version_changes": [
@@ -713,7 +1096,10 @@
       "source_refs": [
         "C-record",
         "C-store",
-        "R-session"
+        "R-session",
+        "P-store",
+        "H-turn",
+        "H-base-store"
       ],
       "evidence": "I",
       "status": "design_proposal",
@@ -722,7 +1108,9 @@
       "input": "用户、模型与工具事件",
       "output": "可重放的历史",
       "lifetime": "跨会话",
-      "limit": "工具层可能已裁剪输出；记录不等于永远完整的stdout。"
+      "limit": "工具层可能已裁剪输出；记录不等于永远完整的stdout。",
+      "pi": "会话树用 ID 和 parentId 连起消息，持久会话写入 JSONL。",
+      "dsh": "Session 追加 turn、step、调用与结果事件，默认基础组合挂载 JSONL 后端。"
     },
     {
       "id": "working",
@@ -732,7 +1120,10 @@
         "C-history",
         "C-pairing",
         "R-api",
-        "R-output"
+        "R-output",
+        "P-tree",
+        "P-request",
+        "H-projection"
       ],
       "evidence": "I",
       "status": "design_proposal",
@@ -741,7 +1132,9 @@
       "input": "历史、规则、文件附件、预算",
       "output": "当前模型请求",
       "lifetime": "每次请求",
-      "limit": "已保存的信息不一定进入这次请求。"
+      "limit": "已保存的信息不一定进入这次请求。",
+      "pi": "读取当前叶子所在分支，经过 transformContext、convertToLlm 后请求模型。",
+      "dsh": "deriveMessages() 取活动消息，与工具声明历史一起冻结为本步请求。"
     },
     {
       "id": "checkpoint",
@@ -750,7 +1143,10 @@
       "source_refs": [
         "C-compact",
         "R-compact",
-        "R-auto"
+        "R-auto",
+        "P-compact",
+        "H-compact",
+        "H-cut"
       ],
       "evidence": "I",
       "status": "design_proposal",
@@ -759,7 +1155,9 @@
       "input": "工作视图与窗口状态",
       "output": "新窗口的工作集",
       "lifetime": "同一任务后续轮次",
-      "limit": "摘要有损；远端压缩内部算法未知。"
+      "limit": "摘要有损；远端压缩内部算法未知。",
+      "pi": "压缩条目保存摘要和 firstKeptEntryId，构造分支视图时保留近期历史。",
+      "dsh": "摘要以源事件序号标出覆盖范围，替换活动区间时保留工具对话边界。"
     },
     {
       "id": "memory",
@@ -769,7 +1167,10 @@
         "C-memory",
         "D-c-memory",
         "R-memory",
-        "R-memory-path"
+        "R-memory-path",
+        "P-sessions",
+        "H-profile",
+        "H-resume"
       ],
       "evidence": "I",
       "status": "design_proposal",
@@ -778,7 +1179,9 @@
       "input": "被选择的既往经验",
       "output": "下次任务的recall材料",
       "lifetime": "跨会话",
-      "limit": "不等于事实数据库；过时经验仍需验证。"
+      "limit": "不等于事实数据库；过时经验仍需验证。",
+      "pi": "会话可以分支、fork 或 clone。此处核验了历史继承，跨会话经验召回未实测。",
+      "dsh": "resume 有明确的日志输入；跨会话知识检索需要另查所选插件和运行配置。"
     }
   ],
   "context_sidecars": [
@@ -994,7 +1397,25 @@
       },
       "lesson": "先固定有效配置，再讨论行为。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "SDK 载入资源与会话，恢复当前分支后创建 Agent。",
+        "source_refs": [
+          "P-sdk",
+          "P-agent"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "profile 按顺序组合 bundles 与补丁，headless 在这个插件树中创建或采用 Agent。",
+        "source_refs": [
+          "H-profile",
+          "H-headless"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "instructions",
@@ -1019,7 +1440,24 @@
       },
       "lesson": "加载顺序不等于自然语言ACL。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "先读全局规则，再按祖先到当前目录装入项目规则。",
+        "source_refs": [
+          "P-rules"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "agent-instructions 在步骤准入时加入指令，默认识别 AGENTS.md 与 CLAUDE.md。",
+        "source_refs": [
+          "H-instruct",
+          "H-rules"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "loop",
@@ -1044,7 +1482,25 @@
       },
       "lesson": "assistant有文本不代表任务结束。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "工具结果进入下一轮；steering 在工作中交付，follow-up 在可收尾时取出。",
+        "source_refs": [
+          "P-loop",
+          "P-queues"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "一个 turn 可含多个 step；工具批次和 next-step 队列参与结束判断。",
+        "source_refs": [
+          "H-turn",
+          "H-dispatch"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "context",
@@ -1071,7 +1527,24 @@
       },
       "lesson": "原始证据和请求预算分别维护。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "沿当前叶子构造消息，再执行上下文转换和模型协议转换。",
+        "source_refs": [
+          "P-tree",
+          "P-request"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "从 Session 的活动消息和工具历史构造冻结的请求。",
+        "source_refs": [
+          "H-projection"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "memory",
@@ -1096,7 +1569,25 @@
       },
       "lesson": "日志、摘要、项目规范、经验记忆各司其职。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "JSONL 保存多条分支。压缩后仍能从会话树查看原条目。",
+        "source_refs": [
+          "P-sessions",
+          "P-tree"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "追加事件保留原记录，压缩改变可见区间；resume 从持久事件重建。",
+        "source_refs": [
+          "H-compact",
+          "H-resume"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "execution",
@@ -1124,7 +1615,26 @@
       },
       "lesson": "工具合同要包含失败、输出预算与取消。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "按 schema 校验；任一调用要求串行时整批串行。edit 将同一文件的修改排队。",
+        "source_refs": [
+          "P-gate",
+          "P-batch",
+          "P-edit"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "根工具注册表执行批次，按 call ID 与开始事件登记结果。",
+        "source_refs": [
+          "H-dispatch",
+          "H-batch"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "policy",
@@ -1149,7 +1659,25 @@
       },
       "lesson": "审批不等于隔离；MCP不自动受Shell沙箱覆盖。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "项目 trust 控制资源加载；工具使用进程权限，扩展可在执行前拦截。",
+        "source_refs": [
+          "P-trust",
+          "P-hook"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "pre-execute 可触发审批；放行后检查 guards。文件和进程隔离依赖所挂载后端。",
+        "source_refs": [
+          "H-policy",
+          "H-presets"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "extensions",
@@ -1175,7 +1703,24 @@
       },
       "lesson": "名字相近不代表事件和权限语义相同。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "TypeScript 扩展能注册工具、命令、provider 与事件处理。",
+        "source_refs": [
+          "P-sessions"
+        ],
+        "evidence": "D",
+        "status": "documented_snapshot"
+      },
+      "dsh": {
+        "text": "Cordis 插件可提供或消费服务；PTC 还能替换模型可见的根工具入口。",
+        "source_refs": [
+          "H-profile",
+          "H-ptc"
+        ],
+        "evidence": "D",
+        "status": "documented_snapshot"
+      }
     },
     {
       "id": "orchestration",
@@ -1199,7 +1744,25 @@
       },
       "lesson": "上下文隔离不会自动消除共享文件冲突。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "核心提供 steering 与 follow-up；子 Agent 由扩展或包提供。",
+        "source_refs": [
+          "P-queues",
+          "P-interfaces"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "base 挂载子 Agent 服务，headless 可等待其任务树空闲。",
+        "source_refs": [
+          "H-subagent",
+          "H-follow"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "reliability",
@@ -1226,7 +1789,26 @@
       },
       "lesson": "副作用不确定时先核验，不盲目重放。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "截断的工具参数不进入执行；适配器在投影时给缺失结果补错误。",
+        "source_refs": [
+          "P-loop",
+          "P-repair"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "恢复区分缺少开始记录与结果未知，再补齐开着的 step 和 turn。",
+        "source_refs": [
+          "H-repair",
+          "H-unknown",
+          "H-closure"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     },
     {
       "id": "observability",
@@ -1250,7 +1832,26 @@
       },
       "lesson": "可观察事件不能证明隐藏推理或服务端缓存内部。",
       "status": "source_comparison",
-      "scope": "Codex开发快照 vs Claude非官方还原快照"
+      "scope": "Codex 与 Claude 按 11 月基线，Pi 与 DSH 按 12 月补充快照",
+      "pi": {
+        "text": "JSON 模式输出事件；持久会话保存完成的消息、模型选择与压缩。",
+        "source_refs": [
+          "P-sessions",
+          "P-event"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      },
+      "dsh": {
+        "text": "turn、step、调用和结果可按事件追踪；请求头随配置或序列边界记录。",
+        "source_refs": [
+          "H-turn",
+          "H-batch",
+          "H-header"
+        ],
+        "evidence": "C",
+        "status": "source_confirmed"
+      }
     }
   ],
   "experiments": {
@@ -1614,5 +2215,235 @@
       "evidence": "E",
       "status": "observed"
     }
-  ]
+  ],
+  "products": {
+    "codex": {
+      "name": "Codex CLI",
+      "evidence": "C",
+      "scope": "开发快照 ad1dbba",
+      "sequenceScope": "11 月运行止于 app-server 初始化。",
+      "architectureNotes": [
+        [
+          "本地 app server",
+          "CLI 接入核心的本地接口。",
+          [
+            "C-entry",
+            "C-exec-entry"
+          ]
+        ],
+        [
+          "工作视图与日志",
+          "下一请求取有预算的投影，rollout 另存事件。",
+          [
+            "C-history",
+            "C-record"
+          ]
+        ],
+        [
+          "执行权限",
+          "程序与运行环境实施审批和沙箱。",
+          [
+            "C-policy"
+          ]
+        ]
+      ],
+      "sequenceNotes": [
+        [
+          "调用与结果成对",
+          "会话记录保留动作与结果的联系。",
+          [
+            "C-record",
+            "R-session"
+          ]
+        ],
+        [
+          "错误回填",
+          "相关 call ID 的错误让下一轮获得处理结果。",
+          [
+            "C-policy",
+            "R-next"
+          ]
+        ],
+        [
+          "结束条件",
+          "检查工具请求、停止钩子、预算与取消状态。",
+          [
+            "C-loop",
+            "R-stop"
+          ]
+        ]
+      ]
+    },
+    "claude": {
+      "name": "Claude Code",
+      "evidence": "R",
+      "scope": "非官方还原 · 声明 2.1.88",
+      "sequenceScope": "11 月研究环境未安装 Claude CLI。",
+      "architectureNotes": [
+        [
+          "还原版本",
+          "此图覆盖仓库声明的 2.1.88 快照。",
+          [
+            "R-readme",
+            "E-provenance"
+          ]
+        ],
+        [
+          "queryLoop",
+          "消息、工具上下文与恢复计数共同推进。",
+          [
+            "R-loop"
+          ]
+        ],
+        [
+          "事件与持久化",
+          "REPL 或 QueryEngine 消费事件，transcript 保留会话记录。",
+          [
+            "R-session",
+            "R-entry"
+          ]
+        ]
+      ],
+      "sequenceNotes": [
+        [
+          "调用与结果成对",
+          "会话记录保留动作与结果的联系。",
+          [
+            "C-record",
+            "R-session"
+          ]
+        ],
+        [
+          "错误回填",
+          "相关 call ID 的错误让下一轮获得处理结果。",
+          [
+            "C-policy",
+            "R-next"
+          ]
+        ],
+        [
+          "结束条件",
+          "检查工具请求、停止钩子、预算与取消状态。",
+          [
+            "C-loop",
+            "R-stop"
+          ]
+        ]
+      ]
+    },
+    "pi": {
+      "name": "Pi",
+      "evidence": "C",
+      "scope": "官方源码 · v1.8.0",
+      "sequenceScope": "12 月实验直接调用了消息转换函数。整条修复任务依据源码重建。",
+      "architectureNotes": [
+        [
+          "下一轮读哪段历史",
+          "当前叶子决定分支，最近的压缩条目决定保留的起点。",
+          [
+            "P-tree",
+            "P-compact"
+          ]
+        ],
+        [
+          "工具何时执行",
+          "参数校验后才调用扩展钩子。允许时由工具实现读写或运行命令。",
+          [
+            "P-gate",
+            "P-hook"
+          ]
+        ],
+        [
+          "项目资源的权限",
+          "项目 trust 决定扩展等资源能否装载；工具沿用进程权限。",
+          [
+            "P-trust",
+            "P-study"
+          ]
+        ]
+      ],
+      "sequenceNotes": [
+        [
+          "所选任务",
+          "模型可先读 chunking.py，再请求 edit 和 bash 执行 unittest。",
+          [
+            "P-defaults",
+            "P-edit"
+          ]
+        ],
+        [
+          "请求边界",
+          "长度上限截断回复时，整批工具请求产生错误结果。",
+          [
+            "P-loop"
+          ]
+        ],
+        [
+          "缺失的工具结果",
+          "适配器按调用 ID 补齐错误消息，三种中断输入见实验。",
+          [
+            "P-repair",
+            "E-recovery-probe"
+          ]
+        ]
+      ]
+    },
+    "dsh": {
+      "name": "DeepSeek Harness",
+      "evidence": "C",
+      "scope": "官方预览 · 0.2.3-alpha.3",
+      "sequenceScope": "12 月实验直接调用了中断恢复函数。图中选择 headless 的原生工具路径。",
+      "architectureNotes": [
+        [
+          "谁提供循环",
+          "headless 与 base 组合；agent-loop、工具注册表、模型适配器分别挂载。",
+          [
+            "H-profile",
+            "H-services"
+          ]
+        ],
+        [
+          "请求怎样重建",
+          "每步从已纳入的消息、工具历史和请求头构造冻结视图。",
+          [
+            "H-header",
+            "H-projection"
+          ]
+        ],
+        [
+          "开始与结果分开登记",
+          "工具批次记录 call 和 result；恢复时可识别结果未知的调用。",
+          [
+            "H-batch",
+            "H-resume",
+            "H-study"
+          ]
+        ]
+      ],
+      "sequenceNotes": [
+        [
+          "任务入口",
+          "headless 向 Agent 提交 follow-up，等待稳定空闲后刷新会话。",
+          [
+            "H-follow"
+          ]
+        ],
+        [
+          "策略分支",
+          "ask 走审批，allow 后检查 guards；拒绝可作为错误结果返回。",
+          [
+            "H-policy"
+          ]
+        ],
+        [
+          "恢复观察",
+          "工具已登记开始但缺少结果时，恢复函数标记 TOOL_OUTCOME_UNKNOWN。",
+          [
+            "H-resume",
+            "E-recovery-probe"
+          ]
+        ]
+      ]
+    }
+  }
 }

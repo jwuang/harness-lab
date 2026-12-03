@@ -1,5 +1,5 @@
 from pathlib import Path
-import re,json
+import argparse, json, re, subprocess
 root=Path(__file__).resolve().parents[1]
 cbase='https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/'
 rbase='https://github.com/jwuang/claude-code-sourcemap/blob/a8a678cb6244e6770e1e421767ff0987a1d95549/'
@@ -78,15 +78,64 @@ d={
 'r-setup':'https://code.claude.com/docs/en/setup',
 'r-works':'https://code.claude.com/docs/en/how-claude-code-works'}
 refs={**{'C-'+k:cbase+v for k,v in c.items()},**{'R-'+k:rbase+v for k,v in r.items()},**{'D-'+k:v for k,v in d.items()}}
-p=root/'REPORT.md';s=p.read_text();s=s.split('\n<!-- fixed-source-references -->')[0]
-used=set(re.findall(r'\[((?:C|R|D)-[\w-]+)\]',s));assert used<=refs.keys(),used-refs.keys()
-p.write_text(s+'\n<!-- fixed-source-references -->\n'+''.join(f'[{key}]: {refs[key]}\n' for key in sorted(used)))
-checks=[]
-for prefix,items,repo in [('C',c,root.parent/'codex/repo'),('R',r,root.parent/'claude-code/sourcemap')]:
- for key,val in items.items():
-  path,fragment=val.split('#');local=repo/path
-  assert local.is_file(),local
-  count=len(local.read_text().splitlines());line=int(re.search(r'L(\d+)',fragment).group(1));assert line<=count,(local,line,count)
-  checks.append({'reference':prefix+'-'+key,'file_exists':True,'anchor_in_range':True})
-(root/'evidence/report-reference-check.json').write_text(json.dumps(checks,indent=2)+'\n')
-print(f'Added {len(used)} references; verified {len(checks)} source paths and line anchors locally.')
+parser = argparse.ArgumentParser(description="核验固定源码引用，并更新 Markdown 链接定义")
+parser.add_argument("--extension-only", action="store_true", help="只核验 Pi 与 DSH，无需初始化 11 月的子模块")
+args = parser.parse_args()
+
+
+def write_references(report, keys, urls):
+    body = report.read_text().split('\n<!-- fixed-source-references -->')[0].rstrip()
+    assert keys <= urls.keys(), (report, keys - urls.keys())
+    definitions = ''.join(f'[{key}]: {urls[key]}\n' for key in sorted(keys))
+    report.write_text(body + '\n\n<!-- fixed-source-references -->\n' + definitions)
+
+
+if not args.extension_only:
+    report = root / 'REPORT.md'
+    body = report.read_text().split('\n<!-- fixed-source-references -->')[0]
+    used = set(re.findall(r'\[((?:C|R|D)-[\w-]+)\]', body))
+    checks = []
+    for prefix, items, repo in [('C', c, root.parent/'codex/repo'), ('R', r, root.parent/'claude-code/sourcemap')]:
+        for key, value in items.items():
+            path, fragment = value.split('#')
+            count = len((repo / path).read_text().splitlines())
+            assert all(1 <= int(n) <= count for n in re.findall(r'L(\d+)', fragment)), (path, fragment)
+            checks.append({'reference': prefix+'-'+key, 'file_exists': True, 'anchor_in_range': True})
+    write_references(report, used, refs)
+    (root/'evidence/report-reference-check.json').write_text(json.dumps(checks, indent=2)+'\n')
+    print(f'Baseline: {len(used)} named links, {len(checks)} checked source anchors.')
+
+
+catalog = json.loads((root / 'visual-content.json').read_text())['source_catalog']
+pins = {p['path']: p for p in json.loads((root.parent / 'sources.lock.json').read_text())['repositories']}
+supplement = {}
+for prefix, path in [('P-', 'pi-agent/repo'), ('H-', 'deepseek-harness/repo')]:
+    pin = pins[path]
+    checkout = root.parent / path
+    revision = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()
+    assert revision == pin['commit'], (path, revision, pin['commit'])
+    base = pin['url'].removesuffix('.git') + '/blob/' + revision + '/'
+    checked = []
+    for key, entry in catalog.items():
+        if not key.startswith(prefix) or 'url' not in entry:
+            continue
+        url = entry['url']
+        assert url.startswith(base), (key, url)
+        source, fragment = url[len(base):].split('#')
+        match = re.fullmatch(r'L(\d+)-L(\d+)', fragment)
+        assert match, (key, fragment)
+        # Verify the committed bytes even when the working tree contains local edits.
+        content = subprocess.check_output(['git', '-C', str(checkout), 'show', revision + ':' + source])
+        first, last = map(int, match.groups())
+        assert 1 <= first <= last <= len(content.splitlines()), (key, fragment)
+        checked.append(key)
+    supplement[path] = {'tag': pin['tag'], 'commit': revision, 'verified_references': checked}
+
+urls = {k: v['url'] for k, v in catalog.items() if 'url' in v}
+for name in ('pi-agent.md', 'deepseek-harness.md'):
+    report = root / name
+    body = report.read_text().split('\n<!-- fixed-source-references -->')[0]
+    used = set(re.findall(r'\[([PH]-[\w-]+)\]', body))
+    write_references(report, used, urls)
+(root / 'evidence/extension-reference-check.json').write_text(json.dumps(supplement, indent=2) + '\n')
+print('Pi / DSH verified anchors:', sum(len(v['verified_references']) for v in supplement.values()))

@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DeepSeek Harness · 一次 headless 任务由谁执行",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-dsh-20261204-001116/dsh.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness.git",
+      "revision": "841f76d3c51966375ebed9b25512ebce4ac02079"
+    }
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "Headless 入口",
+      "sublabel": "base 与 headless 组合",
+      "sources": [
+        {
+          "path": "packages/bundle/headless/src/index.ts",
+          "line": 357,
+          "end_line": 368
+        },
+        {
+          "path": "packages/bundle/headless/src/index.ts",
+          "line": 395,
+          "end_line": 421
+        },
+        {
+          "path": "packages/bundle/headless/cordis.patch.yml",
+          "line": 18,
+          "end_line": 39
+        }
+      ],
+      "pos": [
+        40,
+        50
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "Agent Loop 插件",
+      "sublabel": "turn / step / inbox",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 323,
+          "end_line": 382
+        },
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 547,
+          "end_line": 579
+        },
+        {
+          "path": "packages/bundle/base/cordis.patch.yml",
+          "line": 532,
+          "end_line": 567
+        }
+      ],
+      "pos": [
+        350,
+        50
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "模型适配器",
+      "sublabel": "LLM 服务 · 回复流",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 456,
+          "end_line": 479
+        },
+        {
+          "path": "packages/bundle/base/cordis.patch.yml",
+          "line": 532,
+          "end_line": 567
+        }
+      ],
+      "pos": [
+        660,
+        50
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "label": "Session 事件日志",
+      "sublabel": "活动消息投影 · JSONL 后端",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 705,
+          "end_line": 724
+        },
+        {
+          "path": "packages/bundle/base/cordis.patch.yml",
+          "line": 139,
+          "end_line": 150
+        },
+        {
+          "path": "packages/session/session-persistence-jsonl/src/storage.ts",
+          "line": 184,
+          "end_line": 211
+        }
+      ],
+      "pos": [
+        40,
+        265
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "根工具注册表",
+      "sublabel": "原生批次 · 策略与结算",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 547,
+          "end_line": 579
+        },
+        {
+          "path": "packages/core/tools/src/pipeline.ts",
+          "line": 261,
+          "end_line": 303
+        },
+        {
+          "path": "packages/core/tools/src/batch.ts",
+          "line": 236,
+          "end_line": 268
+        }
+      ],
+      "pos": [
+        350,
+        265
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "body",
+      "type": "backend",
+      "label": "已注册工具",
+      "sublabel": "放行后调用工具实现",
+      "sources": [
+        {
+          "path": "packages/core/tools/src/pipeline.ts",
+          "line": 333,
+          "end_line": 355
+        },
+        {
+          "path": "packages/bundle/base/cordis.patch.yml",
+          "line": 250,
+          "end_line": 286
+        }
+      ],
+      "pos": [
+        660,
+        265
+      ],
+      "size": [
+        180,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "follow",
+      "from": "entry",
+      "to": "loop",
+      "label": "提交任务",
+      "variant": "default"
+    },
+    {
+      "id": "model-call",
+      "from": "loop",
+      "to": "model",
+      "label": "流式请求",
+      "variant": "emphasis"
+    },
+    {
+      "id": "projection",
+      "from": "loop",
+      "to": "session",
+      "label": "记录与投影",
+      "variant": "default"
+    },
+    {
+      "id": "batch",
+      "from": "loop",
+      "to": "registry",
+      "label": "工具批次",
+      "variant": "emphasis"
+    },
+    {
+      "id": "journal",
+      "from": "registry",
+      "to": "session",
+      "label": "开始与结果",
+      "variant": "default"
+    },
+    {
+      "id": "invoke",
+      "from": "registry",
+      "to": "body",
+      "label": "策略放行",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "运行的是一份配置",
+      "items": [
+        "基础组合挂载 native 注册表和 agent-loop。Web 的 PTC preset 能改用 run_code。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "模型输入的来处",
+      "items": [
+        "Agent Loop 按条件登记请求头，从活动消息和工具声明构造此次请求。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "恢复时区分两类证据",
+      "items": [
+        "模型提出工具调用与注册表记下 tool/call 是不同事件。缺少结果时，后者决定恢复错误码。"
+      ]
+    }
+  ]
+}

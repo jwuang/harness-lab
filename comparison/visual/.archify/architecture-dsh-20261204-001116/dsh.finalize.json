@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T16:15:43.930Z",
+  "specification": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/candidate.json",
+    "sha256": "84aa783ace1bcad6bb9fb67845b07bc53efb3a42422fa9e4e835383e4ce865f1",
+    "bytes": 5660
+  },
+  "artifact": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+    "sha256": "1afd9a15b2e88310dc30fca15e2f856332974bdf99a314b19a5bd3fde75fa34f",
+    "bytes": 841830
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/candidate.json",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/arch/dev/harness-lab/deepseek-harness/repo",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "84aa783ace1bcad6bb9fb67845b07bc53efb3a42422fa9e4e835383e4ce865f1",
+          "bytes": 5660
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 832,
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/candidate.json",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/arch/dev/harness-lab/deepseek-harness/repo",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "6a80da5c-9bad-4dec-913e-09d47de7cdca",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/candidate.json",
+        "output": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+        "specification": {
+          "sha256": "84aa783ace1bcad6bb9fb67845b07bc53efb3a42422fa9e4e835383e4ce865f1",
+          "bytes": 5660
+        },
+        "artifact": {
+          "sha256": "1afd9a15b2e88310dc30fca15e2f856332974bdf99a314b19a5bd3fde75fa34f",
+          "bytes": 841830
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/deepseek-ai/deepseek-harness",
+          "revision": "841f76d3c51966375ebed9b25512ebce4ac02079",
+          "references": 16
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 323,
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "check",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+        "artifact": {
+          "sha256": "1afd9a15b2e88310dc30fca15e2f856332974bdf99a314b19a5bd3fde75fa34f",
+          "bytes": 841830
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 12,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 8,
+            "maxBends": 2,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 24,
+            "minInteriorSegmentPx": 201,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 50,
+            "emptyTopRatio": 0.123,
+            "occupiedTop": 50,
+            "viewBoxTop": 0,
+            "canvasHeight": 405,
+            "typicalNodeHeight": 72,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "actualReaderWidth": 960,
+            "desiredReaderWidth": 960,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "follow",
+              "from": "entry",
+              "to": "loop"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 8,
+            "semanticTextCount": 18
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "6a80da5c-9bad-4dec-913e-09d47de7cdca"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 66,
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "6a80da5c-9bad-4dec-913e-09d47de7cdca",
+        "artifact": {
+          "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+          "sha256": "1afd9a15b2e88310dc30fca15e2f856332974bdf99a314b19a5bd3fde75fa34f",
+          "bytes": 841830
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/browser-check-runtime",
+            "severity": "error",
+            "message": "browser-check could not complete its Chrome inspection.",
+            "subject": {
+              "artifact": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html"
+            },
+            "evidence": {
+              "reason": "Chrome DevTools write pipe failed: write EPIPE [EPIPE]\nChrome process: still running.\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1654532, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=0, messages=0, bufferedBytes=0.\nChrome write pipe: writable=false, ended=false, destroyed=false, completedWrites=0, writtenBytes=0, bufferedBytes=0."
+            },
+            "supportedFixes": [
+              "resolve the reported Chrome inspection error, then rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "dsh.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome DevTools write pipe failed: write EPIPE [EPIPE]\nChrome process: still running.\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1654532, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=0, messages=0, bufferedBytes=0.\nChrome write pipe: writable=false, ended=false, destroyed=false, completedWrites=0, writtenBytes=0, bufferedBytes=0."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools write pipe failed: write EPIPE [EPIPE]\nChrome process: still running.\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1654532, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=0, messages=0, bufferedBytes=0.\nChrome write pipe: writable=false, ended=false, destroyed=false, completedWrites=0, writtenBytes=0, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.finalize.json",
+    "summaryReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.finalize-summary.json",
+    "browserCheckReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-12-03T16:15:45.407Z",
+  "durationMs": 1476,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-03T16:15:40.245Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-03T16:15:40.245Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  }
+}

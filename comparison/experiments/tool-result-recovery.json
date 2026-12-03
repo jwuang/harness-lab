@@ -1,0 +1,57 @@
+{
+  "runtime": "Bun 1.3.14",
+  "revisions": {
+    "pi-agent/repo": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+    "deepseek-harness/repo": "841f76d3c51966375ebed9b25512ebce4ac02079"
+  },
+  "scope": "source functions on synthetic histories",
+  "cases": [
+    {
+      "cut": "assistant-request-only",
+      "pi": {
+        "inputMessages": 1,
+        "isError": true,
+        "text": "No result provided"
+      },
+      "dsh": {
+        "code": "TOOL_NOT_STARTED",
+        "appendedTypes": [
+          "tool/result",
+          "step/end",
+          "turn/end"
+        ]
+      }
+    },
+    {
+      "cut": "start-recorded-no-result",
+      "pi": {
+        "inputMessages": 1,
+        "isError": true,
+        "text": "No result provided"
+      },
+      "dsh": {
+        "code": "TOOL_OUTCOME_UNKNOWN",
+        "appendedTypes": [
+          "tool/result",
+          "step/end",
+          "turn/end"
+        ]
+      }
+    },
+    {
+      "cut": "result-recorded-before-step-end",
+      "pi": {
+        "inputMessages": 2,
+        "isError": false,
+        "text": "fixture contents"
+      },
+      "dsh": {
+        "code": null,
+        "appendedTypes": [
+          "step/end",
+          "turn/end"
+        ]
+      }
+    }
+  ]
+}

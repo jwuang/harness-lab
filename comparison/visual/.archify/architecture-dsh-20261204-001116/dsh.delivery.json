@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ec805004-f890-4b2e-a5af-ea6f940f646a",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/candidate.json",
+  "output": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-dsh-20261204-001116/dsh.html",
+  "specification": {
+    "sha256": "84aa783ace1bcad6bb9fb67845b07bc53efb3a42422fa9e4e835383e4ce865f1",
+    "bytes": 5660
+  },
+  "artifact": {
+    "sha256": "1afd9a15b2e88310dc30fca15e2f856332974bdf99a314b19a5bd3fde75fa34f",
+    "bytes": 841830
+  }
+}

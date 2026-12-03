@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/candidate.json",
+    "sha256": "ec826d38ba7194113eb299ef3ad45830a8f703b7072bde7de91da042370353bb",
+    "bytes": 5681
+  },
+  "artifact": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+    "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+    "bytes": 841521
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-3/pi.finalize.json",
+    "summaryReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-3/pi.finalize-summary.json",
+    "browserCheckReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-3/pi.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-03T16:15:40.245Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-03T16:15:40.245Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5533,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

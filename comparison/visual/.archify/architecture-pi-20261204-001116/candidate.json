@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pi · 会话树怎样驱动下一次调用",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-pi-20261204-001116/pi.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/earendil-works/pi.git",
+      "revision": "867444aa64f64a5dd69efe74a620530fa5fd37ea"
+    }
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "终端入口",
+      "sublabel": "print / JSON / TUI",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/modes/print-mode.ts",
+          "line": 130,
+          "end_line": 145
+        },
+        {
+          "path": "packages/coding-agent/README.md",
+          "line": 13,
+          "end_line": 21
+        }
+      ],
+      "pos": [
+        40,
+        50
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "运行会话",
+      "sublabel": "AgentSession 与 SDK",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/core/sdk.ts",
+          "line": 191,
+          "end_line": 212
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 1980,
+          "end_line": 2007
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 1237,
+          "end_line": 1259
+        }
+      ],
+      "pos": [
+        350,
+        50
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "tree",
+      "type": "database",
+      "label": "JSONL 会话树",
+      "sublabel": "当前分支 · 压缩条目",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/core/session-manager.ts",
+          "line": 469,
+          "end_line": 514
+        },
+        {
+          "path": "packages/coding-agent/src/core/session-manager.ts",
+          "line": 1194,
+          "end_line": 1235
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 3064,
+          "end_line": 3082
+        }
+      ],
+      "pos": [
+        660,
+        50
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "external",
+      "label": "模型适配器",
+      "sublabel": "pi-ai / 流式响应",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/core/sdk.ts",
+          "line": 403,
+          "end_line": 439
+        },
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 397,
+          "end_line": 417
+        },
+        {
+          "path": "packages/ai/src/api/openai-completions.ts",
+          "line": 1140,
+          "end_line": 1155
+        }
+      ],
+      "pos": [
+        40,
+        260
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "通用模型循环",
+      "sublabel": "pi-agent-core",
+      "sources": [
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 250,
+          "end_line": 302
+        },
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 295,
+          "end_line": 324
+        },
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 397,
+          "end_line": 417
+        }
+      ],
+      "pos": [
+        350,
+        260
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "backend",
+      "label": "工具与扩展钩子",
+      "sublabel": "校验参数 · 执行 · 返回",
+      "sources": [
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 723,
+          "end_line": 766
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 739,
+          "end_line": 767
+        },
+        {
+          "path": "packages/coding-agent/src/core/tools/edit.ts",
+          "line": 147,
+          "end_line": 202
+        }
+      ],
+      "pos": [
+        660,
+        260
+      ],
+      "size": [
+        180,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "submit",
+      "from": "cli",
+      "to": "session",
+      "label": "提交任务",
+      "variant": "default"
+    },
+    {
+      "id": "persist",
+      "from": "session",
+      "to": "tree",
+      "label": "读写条目",
+      "variant": "default"
+    },
+    {
+      "id": "run",
+      "from": "session",
+      "to": "loop",
+      "label": "启动循环",
+      "variant": "emphasis"
+    },
+    {
+      "id": "event",
+      "from": "loop",
+      "to": "session",
+      "label": "消息事件",
+      "variant": "default"
+    },
+    {
+      "id": "stream",
+      "from": "loop",
+      "to": "adapter",
+      "label": "请求模型",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dispatch",
+      "from": "loop",
+      "to": "tools",
+      "label": "派发调用",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "从一个入口沿图阅读",
+      "items": [
+        "print 把输入交给 AgentSession。SDK 用会话树重建历史，Agent 执行下一轮。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "下一次请求",
+      "items": [
+        "循环可继续处理工具结果和 steering；准备结束时再取 follow-up。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "执行边界",
+      "items": [
+        "扩展可以阻断调用。启用的工具继承运行环境的权限。"
+      ]
+    }
+  ]
+}

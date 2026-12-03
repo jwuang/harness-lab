@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b1a3f0ba-6013-4d8c-bccf-0435e78703f3",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-dsh-20261204-001116/candidate.json",
+  "output": "/home/arch/dev/harness-lab/comparison/visual/.archify/sequence-dsh-20261204-001116/dsh-task.html",
+  "specification": {
+    "sha256": "16330b475c72412b913647dee3addf442e886cf29d09376a58a408ebf49d969d",
+    "bytes": 6210
+  },
+  "artifact": {
+    "sha256": "de61955f86c8aafcc94cbee2910c470aa77d51191c03adeb9f9fbf00e1f420c0",
+    "bytes": 841368
+  }
+}

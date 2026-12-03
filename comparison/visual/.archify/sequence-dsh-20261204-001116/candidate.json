@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "DeepSeek Harness · headless 的工具回合",
+    "locale": "zh-CN",
+    "output": ".archify/sequence-dsh-20261204-001116/dsh-task.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/deepseek-ai/deepseek-harness.git",
+      "revision": "841f76d3c51966375ebed9b25512ebce4ac02079"
+    }
+  },
+  "participants": [
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "Headless",
+      "sublabel": "一次性任务",
+      "sources": [
+        {
+          "path": "packages/bundle/headless/src/index.ts",
+          "line": 357,
+          "end_line": 368
+        },
+        {
+          "path": "packages/bundle/headless/src/index.ts",
+          "line": 395,
+          "end_line": 421
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "Agent Loop",
+      "sublabel": "step 准入与重复",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 285,
+          "end_line": 310
+        },
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 323,
+          "end_line": 382
+        },
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 547,
+          "end_line": 579
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "label": "Session",
+      "sublabel": "事件与活动视图",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 645,
+          "end_line": 686
+        },
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 705,
+          "end_line": 724
+        },
+        {
+          "path": "packages/session/session-persistence-jsonl/src/storage.ts",
+          "line": 184,
+          "end_line": 211
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "模型",
+      "sublabel": "已选适配器",
+      "sources": [
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 456,
+          "end_line": 479
+        },
+        {
+          "path": "packages/core/agent-loop/src/agent.ts",
+          "line": 547,
+          "end_line": 579
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "backend",
+      "label": "工具注册表",
+      "sublabel": "策略与结算",
+      "sources": [
+        {
+          "path": "packages/core/tools/src/batch.ts",
+          "line": 236,
+          "end_line": 268
+        },
+        {
+          "path": "packages/core/tools/src/pipeline.ts",
+          "line": 261,
+          "end_line": 303
+        },
+        {
+          "path": "packages/core/tools/src/pipeline.ts",
+          "line": 333,
+          "end_line": 355
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 260,
+      "label": "准入与投影"
+    },
+    {
+      "from": 270,
+      "to": 526,
+      "label": "模型与工具"
+    },
+    {
+      "from": 536,
+      "to": 710,
+      "label": "下一步与收尾"
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit",
+      "from": "entry",
+      "to": "loop",
+      "label": "提交 follow-up",
+      "variant": "emphasis",
+      "y": 172
+    },
+    {
+      "id": "begin",
+      "from": "loop",
+      "to": "session",
+      "label": "开启 turn / step",
+      "variant": "default",
+      "y": 208
+    },
+    {
+      "id": "admit",
+      "from": "loop",
+      "to": "session",
+      "label": "登记并读取视图",
+      "variant": "default",
+      "y": 243
+    },
+    {
+      "id": "request",
+      "from": "loop",
+      "to": "model",
+      "label": "发送冻结请求",
+      "variant": "emphasis",
+      "y": 291
+    },
+    {
+      "id": "intent",
+      "from": "model",
+      "to": "loop",
+      "label": "回复含工具提议",
+      "variant": "return",
+      "y": 326
+    },
+    {
+      "id": "assistant",
+      "from": "loop",
+      "to": "session",
+      "label": "记录模型回复",
+      "variant": "default",
+      "y": 361
+    },
+    {
+      "id": "dispatch",
+      "from": "loop",
+      "to": "tools",
+      "label": "提交工具批次",
+      "variant": "emphasis",
+      "y": 396
+    },
+    {
+      "id": "call",
+      "from": "tools",
+      "to": "session",
+      "label": "登记 tool/call",
+      "variant": "default",
+      "y": 431
+    },
+    {
+      "id": "result",
+      "from": "tools",
+      "to": "session",
+      "label": "写入 tool/result",
+      "variant": "default",
+      "y": 466
+    },
+    {
+      "id": "settle",
+      "from": "tools",
+      "to": "loop",
+      "label": "批次结算",
+      "variant": "return",
+      "y": 501
+    },
+    {
+      "id": "next",
+      "from": "loop",
+      "to": "model",
+      "label": "下一步携结果",
+      "variant": "emphasis",
+      "y": 558
+    },
+    {
+      "id": "answer",
+      "from": "model",
+      "to": "loop",
+      "label": "回复最终文本",
+      "variant": "return",
+      "y": 593
+    },
+    {
+      "id": "close",
+      "from": "loop",
+      "to": "session",
+      "label": "记录回复并收尾",
+      "variant": "default",
+      "y": 628
+    },
+    {
+      "id": "idle",
+      "from": "loop",
+      "to": "entry",
+      "label": "返回空闲",
+      "variant": "return",
+      "y": 663
+    },
+    {
+      "id": "flush",
+      "from": "entry",
+      "to": "session",
+      "label": "刷新会话",
+      "variant": "default",
+      "y": 694
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "选择原生根工具注册表",
+      "items": [
+        "读取、编辑和运行测试都可形成一个工具回合；所见工具取决于当前组合。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "执行前决策",
+      "items": [
+        "pre-execute 返回 ask 时进入审批，allow 再过 guards；拒绝或执行错误都可能进入结果事件。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "这个时序的证据",
+      "items": [
+        "按 0.2.3-alpha.3 源码重建。请求头在首次、变化或新序列等条件下记录。"
+      ]
+    }
+  ]
+}

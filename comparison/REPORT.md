@@ -1,8 +1,10 @@
-# 从 Agent Loop 到 Coding Agent：Codex CLI 与 Claude Code 实现研究
+# 从 Agent Loop 到 Coding Agent：Codex CLI、Claude Code、Pi 与 DeepSeek Harness
 
-研究日期：2026-11-06 UTC。阅读对象：具有 Python 后端、JavaScript 前端经验，准备实现自己的 Agent 的工程师。本报告重点是 CLI 的可验证机制，不评价哪个模型“更聪明”。
+Codex CLI 与 Claude Code 的基线研究日期为 2026-11-06 UTC。Pi 与 DeepSeek Harness 的补充研究日期为 2026-12-04。阅读对象：具有 Python 后端、JavaScript 前端经验，准备实现自己的 Agent 的工程师。本报告重点是 CLI 的可验证机制，不评价哪个模型“更聪明”。
 
 交互图解：[Coding Agent 图解实验室](visual/index.html) · [图表与编辑说明](visual/README.md)。
+
+第 1 至 8 节保留 11 月基线的版本和实验条件。第 9 节把四种实现置于同一张对照表。12 月新增两篇源码细读、四张交互图和一项工具结果恢复实验。[Pi 细读](pi-agent.md) · [DeepSeek Harness 细读](deepseek-harness.md)
 
 ## 1. 核心结论
 
@@ -636,8 +638,30 @@ TurnCompleted / TurnInterrupted / TurnFailed
 
 这份研究可直接用于实现模块边界、选择测试点和阅读源码；没有把产品宣传、模型自述、社区猜测或私有推理过程当作实现证据。
 
+## 9. Pi 与 DeepSeek Harness 带来的两种实现选择
 
+Pi 把通用模型循环、编码会话和模型适配器分成三个包。DSH 把这几项职责连同工具注册表和持久化后端装配为 Cordis 插件。两者都能推动“读取代码 → 修改 → 运行测试”，但定位一次错误要问不同的问题：在 Pi 里先找活动分支与请求变换，在 DSH 里先找当前 profile、step 和对应事件序号。[Pi 的会话与循环](pi-agent.md) · [DSH 的插件与事件](deepseek-harness.md)
 
+| 研究问题 | Codex CLI（11 月） | Claude Code（11 月，非官方还原） | Pi v1.8.0（12 月） | DSH 0.2.3-alpha.3（12 月，预览） |
+|---|---|---|---|---|
+| 谁让模型继续工作？ | Session 的 turn 循环消费模型与工具事件。[C-loop] | queryLoop 维护状态，工具结果和停止钩子参与决定。[R-loop]、[R-stop] | 内层处理工具结果和 steering，待结束时取 follow-up。 | turn 内按 step 准入，检查根工具注册表的结算和 next-step 队列。 |
+| 下一次请求读什么？ | live history 在预算内投影。[C-history] | 活动消息链经 API 层整理。[R-api] | 当前叶子的祖先路径，最近压缩摘要和保留的消息。 | Session 中当前可见的消息、请求头与工具声明历史。 |
+| 谁决定能否执行？ | ToolOrchestrator 协调审批与执行环境。[C-policy] | 工具权限检查与 shell 沙箱各管一层。[R-policy]、[D-r-sandbox] | 已启用工具先做参数校验，扩展可拦截；系统权限来自进程。 | 工具策略可要求审批，allow 后检查 guards，再调用工具后端。 |
+| 遇到中断从哪里读？ | 从会话记录恢复语义状态。[C-resume] | 从 transcript 恢复活动链。[R-resume] | 按分支重建。所研究的适配器会给缺少结果的调用补错误消息。 | 按日志尾部修复。记录中已有工具开始而缺结果时，标记结果未知。 |
+
+表中 Pi 和 DSH 两列可按维度在离线图解中打开对应的固定源码。四份快照没有统一的模型、权限和运行时，无法由这些机制比较推断任务成功率或成本。[可检索的 11 个维度](visual/index.html#compare) · [固定版本](../sources.lock.json)
+
+### 三个中断位置，一项可复现实验
+
+输入取自同一个假想的文件读取调用。Pi 运行 OpenAI Completions 路径使用的消息变换，DSH 运行 resume 使用的日志闭合函数。两边均直接导入固定源码。开始标记是 DSH 的独立事件，因此前两行交给 Pi 的消息相同。
+
+| 中断处 | Pi 给下一次请求的工具结果 | DSH 为会话追加的内容 |
+|---|---|---|
+| 模型提出调用，尚无开始记录 | 原调用 ID 的错误消息 `No result provided` | `TOOL_NOT_STARTED`，再闭合 step 和 turn |
+| 已登记开始，缺少结果 | 同一错误消息 | `TOOL_OUTCOME_UNKNOWN`，再闭合 step 和 turn |
+| 已登记成功结果，step 尚未结束 | 保留原结果，只有一条 | 只闭合 step 和 turn |
+
+第一、二行之间的区别说明了为什么执行日志要记录开始时刻。如果要判断文件是否已经改动，请求用的错误占位符与“结果未知”都不足以代替对文件的检查。此处观察的是合成历史的函数输出，完整的 `chunked` 任务轨迹属于源码重建。[复现脚本](experiments/tool-result-recovery.mjs) · [原始结果](experiments/tool-result-recovery.json) · [交互恢复图解](visual/index.html#recovery)
 
 <!-- fixed-source-references -->
 [C-agent-read]: https://github.com/openai/codex/blob/ad1dbba32db4b0204d2f769c762f329dc37c8895/codex-rs/core/src/agents_md.rs#L132-L185

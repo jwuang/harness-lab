@@ -1,17 +1,17 @@
 {
   "kind": "DOM interaction checks, not a browser rendering test",
-  "passed": 14,
+  "passed": 17,
   "checks": [
     {
       "name": "Nine chapter views render with correct headings",
       "passed": true
     },
     {
-      "name": "Architecture product toggle changes diagram and scope",
+      "name": "Four architecture switches and chapter deep links select the pinned diagram",
       "passed": true
     },
     {
-      "name": "Both sequence variants preserve non-observed label",
+      "name": "All four task sequences show their reconstruction scope",
       "passed": true
     },
     {
@@ -28,6 +28,18 @@
     },
     {
       "name": "Comparison filtering and empty state",
+      "passed": true
+    },
+    {
+      "name": "Every comparison row contains four products with working evidence buttons",
+      "passed": true
+    },
+    {
+      "name": "Offline recovery observations agree with the downloadable source",
+      "passed": true
+    },
+    {
+      "name": "New source drawers point to the pinned revisions and embed each research note",
       "passed": true
     },
     {
@@ -58,6 +70,5 @@
       "name": "No external script/style dependencies in the outer atlas",
       "passed": true
     }
-  ],
-  "browser_visual_check": "not_completed_due_to_environment_navigation_policy"
+  ]
 }

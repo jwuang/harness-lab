@@ -1,52 +1,38 @@
 # Coding Agent 图解实验室
 
-打开 `index.html` 即可浏览完整图解。它是约 9 MB 的独立 HTML 文件，内嵌全部 8 张 Archify 图及本地证据；无需启动服务或安装依赖。固定源码和官方文档链接需要联网。
+下载并在浏览器中打开 [index.html](index.html)。约 13 MiB 的单文件阅读器内嵌 12 张 Archify 交互图、研究细读及本地实验记录。浏览图谱和下载单图可完全离线；源码链接指向上游固定提交。
 
-## 阅读方式
+## 阅读入口
 
-- 左侧切换总览、整体架构、任务链、上下文、权限、恢复、对照、复现路线和证据。
-- 在架构和任务章节切换 Codex / Claude；图内可点击节点读取源码位置。
-- 点击上下文分层、平台或实施阶段，查看对应输入输出、边界和验收实验。
-- 对照表与来源索引支持搜索；证据标签打开来源抽屉。
-- 每张图均可单独打开或下载，保留 Archify 的交互与导出功能。
-- 明暗主题分别由阅读器右上角和各图自己的查看器控制。
+| 产品 | 架构 | 同一个修复任务的时序 | 证据范围 |
+|---|---|---|---|
+| Codex CLI | [本地运行时](index.html#architecture/codex) | [请求与执行](index.html#sequence/codex) | 11 月开发快照 |
+| Claude Code | [运行入口与工具](index.html#architecture/claude) | [查询循环](index.html#sequence/claude) | 11 月研究用非官方还原，声明 2.1.88 |
+| Pi | [会话树与循环](index.html#architecture/pi) | [从输入到结果回填](index.html#sequence/pi) | 官方标签 v1.8.0 |
+| DeepSeek Harness | [headless 插件组合](index.html#architecture/dsh) | [turn、step 与工具批次](index.html#sequence/dsh) | 官方预览标签 0.2.3-alpha.3 |
 
-## 图表清单
+从“整体架构”或“一次工程任务”顶部选择产品。点击图中节点查看源码。在“设计取舍对照”中搜索机制或维度，点证据编号打开来源抽屉。手机上可横向滑动对照表，图内可拖动或缩放查看远端节点。各图工具栏支持全屏阅读、下载独立 HTML；图内查看器另提供主题、缩放与导出。
 
-| 图 | 类型 | 解释范围 |
-|---|---|---|
-| Codex CLI 架构 | Archify architecture | 固定开发快照源码 |
-| Claude Code 架构 | Archify architecture | 非官方还原源码，声明2.1.88 |
-| Codex 工程任务 | Archify sequence | 源码重建，非实测轨迹 |
-| Claude 工程任务 | Archify sequence | 还原源码重建，非实测轨迹 |
-| 上下文与记忆 | Archify dataflow | 概念抽象 |
-| 权限关卡 | Archify workflow | 可迁移控制设计 |
-| 工具与会话恢复 | Archify lifecycle | 含unknown状态的迁移设计 |
-| Mini Coding Agent | Archify architecture | 最小复现架构建议 |
+其余四张图分别解释[上下文流转](index.html#context)、[权限关卡](index.html#permissions)、[工具与会话恢复](index.html#recovery)及 [Mini Coding Agent 架构](index.html#mini)。恢复章节另附三种中断位置的实验表，点击 `E-recovery-probe` 可离线查看原始 JSON。
 
-## 证据边界
+## 构建与证据
 
-原有研究日期为2026-11-06。Codex开发源码、稳定发布和本次alpha运行时分开标注。Claude非官方还原2.1.88不代表当前2.1.318实现，所附source map的内部一致性不等于官方发行来源认证。
+```bash
+python3 comparison/visual/build.py
+```
 
-完整任务链来自源码重建。Codex实际尝试止于app-server初始化，Claude CLI未安装。六组行为实验均未执行；参考修复的六项测试通过仅验证夹具。
+以上命令从仓库根目录运行。模板、CSS 和 JavaScript 位于 `src/`，可视化内容和固定来源位于 [visual-content.json](../visual-content.json)。`.archify/` 内的每个图目录包含可编辑的 `candidate.json`、独立 HTML 与校验回执。
 
-图形尺寸、动画、连接数都不表示性能、成本、时延或成功率。
+修改某张图后，从 `comparison/visual/` 用仓库固定的 Archify 3.2.0 重新生成。例如 Pi 架构图：
 
-## 构建与编辑
+```bash
+diagram=.archify/architecture-pi-20261204-001116
+node ../../tools/archify/archify/bin/archify.mjs finalize architecture \
+  "$diagram/candidate.json" "$diagram/pi.html" --quality showcase \
+  --repo-root ../../pi-agent/repo --out-dir "$diagram/review-4" --json
+python3 build.py
+```
 
-- `src/`：阅读器HTML模板、CSS和交互逻辑。
-- `../visual-content.json`：可视化内容和来源目录。
-- `.archify/*/candidate.json`：8张图的可编辑结构。
-- `.archify/*/*.html`：Archify原始自包含图。
-- `manifest.json`：当前嵌入图的哈希、校验状态和回执路径。
-- `build.py`：重新组装独立阅读器，保留图的原始字节。
+阅读器按 SHA-256 匹配原图和回执，优先采用同一产物已通过浏览器检查的记录。浏览器检查使用本机 Chrome 或 Chromium，可用 `ARCHIFY_CHROME` 指定可执行文件。[构建清单](manifest.json) · [Archify 许可证](ARCHIFY-LICENSE)
 
-从本目录执行 `python3 build.py`。它需要配套研究材料和已生成的8张HTML。图表改动应先用 Archify 3.2 的 `finalize` 按该图类型重新生成；源码图需传入对应固定commit仓库的 `--repo-root`。不要直接改生成HTML，否则原回执不再有效。
-
-Archify来源：[tt-a1i/archify](https://github.com/tt-a1i/archify)，本次使用commit `a4065941f12be7967436261d9934784e381d423c`，Apache-2.0。其许可证见 `ARCHIFY-LICENSE`。
-
-## 核验状态
-
-8张图已通过结构验证、生成和strict artifact检查；源码图同时核验引用路径及固定版本。浏览器最初因容器Chromium配置异常无法启动；局部QA launcher修复启动后，文件导航仍被环境管理策略以 `ERR_BLOCKED_BY_ADMINISTRATOR` 阻止。未修改该策略，未将browser gate标为通过。
-
-阅读器执行了14组DOM交互检查，包括所有章节、产品/平台/上下文切换、来源抽屉、搜索、实验标记和下载入口。DOM检查不验证CSS布局、字体、图内运行时或真实浏览器视觉效果。相应结果位于 `qa/dom-interaction-check.json`。浏览器失败证据与各图回执保留供后续在正常本机环境复核。
+12 月四张新图通过全部自动化关卡。11 月八张图通过结构及严格产物检查；当时云环境的浏览器导航受策略阻止，历史回执随快照保留。整份阅读器通过 17 组 DOM 交互检查。磁盘副作用和端到端模型表现超出三组离线恢复输入的观察范围。[DOM 检查](qa/dom-interaction-check.json) · [桌面与窄屏离线浏览器检查](qa/extension-browser-check.json) · [恢复实验原始输出](../experiments/tool-result-recovery.json)

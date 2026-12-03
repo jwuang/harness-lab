@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/candidate.json",
+    "sha256": "ec826d38ba7194113eb299ef3ad45830a8f703b7072bde7de91da042370353bb",
+    "bytes": 5681
+  },
+  "artifact": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+    "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+    "bytes": 841521
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools write pipe failed: read ECONNRESET [ECONNRESET]\nChrome process: still running.\nChrome stderr:\n/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome: error while loading shared libraries: libnspr4.so: cannot open shared object file: No such file or directory\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1654408, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=0, messages=0, bufferedBytes=0.\nChrome write pipe: writable=false, ended=false, destroyed=true, completedWrites=1, writtenBytes=50, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.finalize.json",
+    "summaryReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.finalize-summary.json",
+    "browserCheckReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-03T16:15:40.245Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1898,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

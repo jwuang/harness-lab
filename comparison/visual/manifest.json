@@ -1,8 +1,9 @@
 {
-  "researchDate": "2026-11-06",
+  "researchDate": "2026-12-04",
+  "baselineDate": "2026-11-06",
   "archifyVersion": "3.2.0",
   "archifyCommit": "a4065941f12be7967436261d9934784e381d423c",
-  "verificationSummary": "8 张图的结构、来源（适用图）与严格产物检查通过；浏览器视觉验收受环境管理策略阻止，未标为通过。",
+  "verificationSummary": "12 张图均通过结构与严格产物检查。4 张有通过的独立浏览器回执；各图检查状态见 manifest.json。",
   "diagrams": [
     {
       "id": "codex-architecture",
@@ -33,6 +34,34 @@
       "visual_review": "not-requested"
     },
     {
+      "id": "pi-architecture",
+      "label": "Pi · 会话树与工具循环",
+      "path": ".archify/architecture-pi-20261204-001116/pi.html",
+      "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+      "receipt": ".archify/architecture-pi-20261204-001116/review-3/pi.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "dsh-architecture",
+      "label": "DeepSeek Harness · headless 插件架构",
+      "path": ".archify/architecture-dsh-20261204-001116/dsh.html",
+      "sha256": "1afd9a15b2e88310dc30fca15e2f856332974bdf99a314b19a5bd3fde75fa34f",
+      "receipt": ".archify/architecture-dsh-20261204-001116/review-3/dsh.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "visual_review": "not-requested"
+    },
+    {
       "id": "codex-sequence",
       "label": "Codex 工程任务 · 源码重建",
       "path": ".archify/sequence-codex-20261106-160149/codex-task.html",
@@ -57,6 +86,34 @@
         "deliver": "pass",
         "check": "pass",
         "browser-check": "fail"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "pi-sequence",
+      "label": "Pi 工程任务 · 源码重建",
+      "path": ".archify/sequence-pi-20261204-001116/pi-task.html",
+      "sha256": "89eff99b4fd9d34004ee90b1932b48578e48ea09f5682599c5efa551822d13b9",
+      "receipt": ".archify/sequence-pi-20261204-001116/review-3/pi-task.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "visual_review": "not-requested"
+    },
+    {
+      "id": "dsh-sequence",
+      "label": "DeepSeek Harness 工程任务 · 源码重建",
+      "path": ".archify/sequence-dsh-20261204-001116/dsh-task.html",
+      "sha256": "de61955f86c8aafcc94cbee2910c470aa77d51191c03adeb9f9fbf00e1f420c0",
+      "receipt": ".archify/sequence-dsh-20261204-001116/review-3/dsh-task.finalize-summary.json",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
       },
       "visual_review": "not-requested"
     },

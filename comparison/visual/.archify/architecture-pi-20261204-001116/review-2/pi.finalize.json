@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T16:21:11.103Z",
+  "specification": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/candidate.json",
+    "sha256": "ec826d38ba7194113eb299ef3ad45830a8f703b7072bde7de91da042370353bb",
+    "bytes": 5681
+  },
+  "artifact": {
+    "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+    "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+    "bytes": 841521
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/candidate.json",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/arch/dev/harness-lab/pi-agent/repo",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "ec826d38ba7194113eb299ef3ad45830a8f703b7072bde7de91da042370353bb",
+          "bytes": 5681
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1796,
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/candidate.json",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/arch/dev/harness-lab/pi-agent/repo",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "208c464c-c086-4c64-9a88-1aac21f77218",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/candidate.json",
+        "output": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+        "specification": {
+          "sha256": "ec826d38ba7194113eb299ef3ad45830a8f703b7072bde7de91da042370353bb",
+          "bytes": 5681
+        },
+        "artifact": {
+          "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+          "bytes": 841521
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/earendil-works/pi",
+          "revision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+          "references": 17
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 320,
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "check",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+        "artifact": {
+          "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+          "bytes": 841521
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 21.1,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 8,
+            "maxBends": 0,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 130,
+            "minInteriorSegmentPx": null,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 50,
+            "emptyTopRatio": 0.125,
+            "occupiedTop": 50,
+            "viewBoxTop": 0,
+            "canvasHeight": 400,
+            "typicalNodeHeight": 72,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "actualReaderWidth": 960,
+            "desiredReaderWidth": 960,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "submit",
+              "from": "cli",
+              "to": "session"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 8,
+            "semanticTextCount": 18
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "208c464c-c086-4c64-9a88-1aac21f77218"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 21069,
+      "command": [
+        "/home/arch/.local/share/fnm/node-versions/v26.13.0/installation/bin/node",
+        "/home/arch/dev/harness-lab/tools/archify/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-2"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "208c464c-c086-4c64-9a88-1aac21f77218",
+        "artifact": {
+          "path": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html",
+          "sha256": "40af4ad3be75103f70896eda8fec55d5c46f9bfbd5f6fdbaf382982e4464351d",
+          "bytes": 841521
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/browser-check-runtime",
+            "severity": "error",
+            "message": "browser-check could not complete its Chrome inspection.",
+            "subject": {
+              "artifact": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html"
+            },
+            "evidence": {
+              "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n5.028320:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1657801:1657801:1204/002135.030533:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable\n[1658360:1658360:1204/002135.040958:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization\n[1657801:1657801:1204/002135.077780:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.NetworkManager.GetDevices: object_path= /org/freedesktop/NetworkManager: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable\n[1658380:1658380:1204/002135.090132:ERROR:ui/gl/angle_platform_impl.cc:34] vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\nERR: vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\n[1658380:1658380:1204/002135.090543:ERROR:ui/gl/angle_platform_impl.cc:34] Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\nERR: Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.090971:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.091268:ERROR:ui/gl/gl_display.cc:613] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED\n[1658380:1658380:1204/002135.091567:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.\n[1658380:1658380:1204/002135.091867:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1658380:1658380:1204/002135.094109:ERROR:ui/gl/angle_platform_impl.cc:34] vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\nERR: vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\n[1658380:1658380:1204/002135.094422:ERROR:ui/gl/angle_platform_impl.cc:34] Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\nERR: Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.094672:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.095042:ERROR:ui/gl/gl_display.cc:613] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED\n[1658380:1658380:1204/002135.095715:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.\n[1658380:1658380:1204/002135.096201:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1658380:1658380:1204/002135.105799:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization\n[1657801:1657821:1204/002135.344796:ERROR:crypto/nss_util.cc:256] Error initializing NSS with a persistent database (sql:/home/arch/.local/share/pki/nssdb): libsoftokn3.so: cannot open shared object file: No such file or directory\n[1657801:1657821:1204/002135.344935:ERROR:crypto/nss_util.cc:144] Error initializing NSS without a persistent database: NSS error code: -5925\n[1657801:1657821:1204/002135.344951:FATAL:crypto/nss_util.cc:146] nss_error=-5925, os_error=0\n[1204/002135.391101:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)\n[1204/002135.391288:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)\nReceived signal 6\n#0 0x586b30575e33 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6e7ce32)\n#1 0x586b35599d34 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbea0d33)\n#2 0x702dfe83e6f0 (/usr/lib/libc.so.6+0x3e6ef)\n#3 0x702dfe83e5d0 (/usr/lib/libc.so.6+0x3e5cf)\n#4 0x702dfe825685 (/usr/lib/libc.so.6+0x25684)\n#5 0x586b35590205 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe97204)\n#6 0x586b3554eecd (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe55ecc)\n#7 0x586b3554ee1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe55e1c)\n#8 0x586b2e527cf2 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x4e2ecf1)\n#9 0x586b2ff7db99 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6884b98)\n#10 0x586b3040fde4 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6d16de3)\n#11 0x586b3040f9ab (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6d169aa)\n#12 0x586b2fab3b1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bab1c)\n#13 0x586b2fab3b1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bab1c)\n#14 0x586b2fab85a8 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bf5a7)\n#15 0x586b2fab9b99 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63c0b98)\n#16 0x586b2fccea8d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x65d5a8c)\n#17 0x586b2fc663f6 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x656d3f5)\n#18 0x586b2fc66284 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x656d283)\n#19 0x586b2ed9038a (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x5697389)\n#20 0x586b2de92597 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x4799596)\n#21 0x586b2de923f2 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x47993f1)\n#22 0x586b2cdc4cfb (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36cbcfa)\n#23 0x586b2cdc34c7 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36ca4c6)\n#24 0x586b2cdc151b (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c851a)\n#25 0x586b2cdbeb75 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c5b74)\n#26 0x586b2cdbe29d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c529c)\n#27 0x586b2ff57012 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x685e011)\n#28 0x586b2e06f0a0 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x497609f)\n#29 0x702dfe898042 (/usr/lib/libc.so.6+0x98041)\n#30 0x702dfe920b2c (/usr/lib/libc.so.6+0x120b2b)\n  r8: 000037cc021bcc2d  r9: 0000000000000001 r10: 000037cc021bcc2d r11: 0000000000000246\n r12: 0000702df71f5cc8 r13: 000000000000005e r14: 0000000000000006 r15: 0000702df71f61f0\n  di: 0000000000194bc9  si: 0000000000194bdd  bp: 0000702df71f5b70  bx: 0000000000194bdd\n  dx: 0000000000000006  ax: 0000000000000000  cx: 0000702dfe89a11c  sp: 0000702df71f5b40\n  ip: 0000702dfe89a11c efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000\n trp: 0000000000000000 msk: 0000000000000000 cr2: 0000000000000000\n[end of stack trace]\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1657801, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=3561, messages=17, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=6, writtenBytes=698, bufferedBytes=0."
+            },
+            "supportedFixes": [
+              "resolve the reported Chrome inspection error, then rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-2",
+          "receipt": "pi.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n5.028320:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1657801:1657801:1204/002135.030533:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable\n[1658360:1658360:1204/002135.040958:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization\n[1657801:1657801:1204/002135.077780:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.NetworkManager.GetDevices: object_path= /org/freedesktop/NetworkManager: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable\n[1658380:1658380:1204/002135.090132:ERROR:ui/gl/angle_platform_impl.cc:34] vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\nERR: vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\n[1658380:1658380:1204/002135.090543:ERROR:ui/gl/angle_platform_impl.cc:34] Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\nERR: Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.090971:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.091268:ERROR:ui/gl/gl_display.cc:613] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED\n[1658380:1658380:1204/002135.091567:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.\n[1658380:1658380:1204/002135.091867:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1658380:1658380:1204/002135.094109:ERROR:ui/gl/angle_platform_impl.cc:34] vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\nERR: vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\n[1658380:1658380:1204/002135.094422:ERROR:ui/gl/angle_platform_impl.cc:34] Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\nERR: Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.094672:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.095042:ERROR:ui/gl/gl_display.cc:613] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED\n[1658380:1658380:1204/002135.095715:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.\n[1658380:1658380:1204/002135.096201:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1658380:1658380:1204/002135.105799:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization\n[1657801:1657821:1204/002135.344796:ERROR:crypto/nss_util.cc:256] Error initializing NSS with a persistent database (sql:/home/arch/.local/share/pki/nssdb): libsoftokn3.so: cannot open shared object file: No such file or directory\n[1657801:1657821:1204/002135.344935:ERROR:crypto/nss_util.cc:144] Error initializing NSS without a persistent database: NSS error code: -5925\n[1657801:1657821:1204/002135.344951:FATAL:crypto/nss_util.cc:146] nss_error=-5925, os_error=0\n[1204/002135.391101:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)\n[1204/002135.391288:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)\nReceived signal 6\n#0 0x586b30575e33 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6e7ce32)\n#1 0x586b35599d34 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbea0d33)\n#2 0x702dfe83e6f0 (/usr/lib/libc.so.6+0x3e6ef)\n#3 0x702dfe83e5d0 (/usr/lib/libc.so.6+0x3e5cf)\n#4 0x702dfe825685 (/usr/lib/libc.so.6+0x25684)\n#5 0x586b35590205 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe97204)\n#6 0x586b3554eecd (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe55ecc)\n#7 0x586b3554ee1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe55e1c)\n#8 0x586b2e527cf2 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x4e2ecf1)\n#9 0x586b2ff7db99 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6884b98)\n#10 0x586b3040fde4 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6d16de3)\n#11 0x586b3040f9ab (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6d169aa)\n#12 0x586b2fab3b1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bab1c)\n#13 0x586b2fab3b1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bab1c)\n#14 0x586b2fab85a8 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bf5a7)\n#15 0x586b2fab9b99 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63c0b98)\n#16 0x586b2fccea8d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x65d5a8c)\n#17 0x586b2fc663f6 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x656d3f5)\n#18 0x586b2fc66284 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x656d283)\n#19 0x586b2ed9038a (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x5697389)\n#20 0x586b2de92597 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x4799596)\n#21 0x586b2de923f2 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x47993f1)\n#22 0x586b2cdc4cfb (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36cbcfa)\n#23 0x586b2cdc34c7 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36ca4c6)\n#24 0x586b2cdc151b (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c851a)\n#25 0x586b2cdbeb75 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c5b74)\n#26 0x586b2cdbe29d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c529c)\n#27 0x586b2ff57012 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x685e011)\n#28 0x586b2e06f0a0 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x497609f)\n#29 0x702dfe898042 (/usr/lib/libc.so.6+0x98041)\n#30 0x702dfe920b2c (/usr/lib/libc.so.6+0x120b2b)\n  r8: 000037cc021bcc2d  r9: 0000000000000001 r10: 000037cc021bcc2d r11: 0000000000000246\n r12: 0000702df71f5cc8 r13: 000000000000005e r14: 0000000000000006 r15: 0000702df71f61f0\n  di: 0000000000194bc9  si: 0000000000194bdd  bp: 0000702df71f5b70  bx: 0000000000194bdd\n  dx: 0000000000000006  ax: 0000000000000000  cx: 0000702dfe89a11c  sp: 0000702df71f5b40\n  ip: 0000702dfe89a11c efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000\n trp: 0000000000000000 msk: 0000000000000000 cr2: 0000000000000000\n[end of stack trace]\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1657801, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=3561, messages=17, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=6, writtenBytes=698, bufferedBytes=0."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/pi.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n5.028320:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1657801:1657801:1204/002135.030533:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable\n[1658360:1658360:1204/002135.040958:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization\n[1657801:1657801:1204/002135.077780:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.NetworkManager.GetDevices: object_path= /org/freedesktop/NetworkManager: org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable\n[1658380:1658380:1204/002135.090132:ERROR:ui/gl/angle_platform_impl.cc:34] vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\nERR: vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\n[1658380:1658380:1204/002135.090543:ERROR:ui/gl/angle_platform_impl.cc:34] Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\nERR: Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.090971:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.091268:ERROR:ui/gl/gl_display.cc:613] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED\n[1658380:1658380:1204/002135.091567:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.\n[1658380:1658380:1204/002135.091867:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1658380:1658380:1204/002135.094109:ERROR:ui/gl/angle_platform_impl.cc:34] vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\nERR: vk_renderer.cpp:282 (VerifyExtensionsPresent): Extension not supported: VK_KHR_wayland_surface\n[1658380:1658380:1204/002135.094422:ERROR:ui/gl/angle_platform_impl.cc:34] Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\nERR: Display.cpp:1505 (initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.094672:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ../../third_party/angle/src/libANGLE/renderer/vulkan/vk_renderer.cpp, enableInstanceExtensions:2499.\n[1658380:1658380:1204/002135.095042:ERROR:ui/gl/gl_display.cc:613] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED\n[1658380:1658380:1204/002135.095715:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.\n[1658380:1658380:1204/002135.096201:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1658380:1658380:1204/002135.105799:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization\n[1657801:1657821:1204/002135.344796:ERROR:crypto/nss_util.cc:256] Error initializing NSS with a persistent database (sql:/home/arch/.local/share/pki/nssdb): libsoftokn3.so: cannot open shared object file: No such file or directory\n[1657801:1657821:1204/002135.344935:ERROR:crypto/nss_util.cc:144] Error initializing NSS without a persistent database: NSS error code: -5925\n[1657801:1657821:1204/002135.344951:FATAL:crypto/nss_util.cc:146] nss_error=-5925, os_error=0\n[1204/002135.391101:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)\n[1204/002135.391288:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)\nReceived signal 6\n#0 0x586b30575e33 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6e7ce32)\n#1 0x586b35599d34 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbea0d33)\n#2 0x702dfe83e6f0 (/usr/lib/libc.so.6+0x3e6ef)\n#3 0x702dfe83e5d0 (/usr/lib/libc.so.6+0x3e5cf)\n#4 0x702dfe825685 (/usr/lib/libc.so.6+0x25684)\n#5 0x586b35590205 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe97204)\n#6 0x586b3554eecd (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe55ecc)\n#7 0x586b3554ee1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0xbe55e1c)\n#8 0x586b2e527cf2 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x4e2ecf1)\n#9 0x586b2ff7db99 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6884b98)\n#10 0x586b3040fde4 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6d16de3)\n#11 0x586b3040f9ab (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x6d169aa)\n#12 0x586b2fab3b1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bab1c)\n#13 0x586b2fab3b1d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bab1c)\n#14 0x586b2fab85a8 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63bf5a7)\n#15 0x586b2fab9b99 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x63c0b98)\n#16 0x586b2fccea8d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x65d5a8c)\n#17 0x586b2fc663f6 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x656d3f5)\n#18 0x586b2fc66284 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x656d283)\n#19 0x586b2ed9038a (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x5697389)\n#20 0x586b2de92597 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x4799596)\n#21 0x586b2de923f2 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x47993f1)\n#22 0x586b2cdc4cfb (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36cbcfa)\n#23 0x586b2cdc34c7 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36ca4c6)\n#24 0x586b2cdc151b (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c851a)\n#25 0x586b2cdbeb75 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c5b74)\n#26 0x586b2cdbe29d (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x36c529c)\n#27 0x586b2ff57012 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x685e011)\n#28 0x586b2e06f0a0 (/home/arch/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome+0x497609f)\n#29 0x702dfe898042 (/usr/lib/libc.so.6+0x98041)\n#30 0x702dfe920b2c (/usr/lib/libc.so.6+0x120b2b)\n  r8: 000037cc021bcc2d  r9: 0000000000000001 r10: 000037cc021bcc2d r11: 0000000000000246\n r12: 0000702df71f5cc8 r13: 000000000000005e r14: 0000000000000006 r15: 0000702df71f61f0\n  di: 0000000000194bc9  si: 0000000000194bdd  bp: 0000702df71f5b70  bx: 0000000000194bdd\n  dx: 0000000000000006  ax: 0000000000000000  cx: 0000702dfe89a11c  sp: 0000702df71f5b40\n  ip: 0000702dfe89a11c efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000\n trp: 0000000000000000 msk: 0000000000000000 cr2: 0000000000000000\n[end of stack trace]\nChrome transport: Node v26.13.0, libuv 1.52.1, linux; pid=1657801, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=3561, messages=17, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=6, writtenBytes=698, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-2/pi.finalize.json",
+    "summaryReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-2/pi.finalize-summary.json",
+    "browserCheckReceipt": "/home/arch/dev/harness-lab/comparison/visual/.archify/architecture-pi-20261204-001116/review-2/pi.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-12-03T16:21:35.521Z",
+  "durationMs": 24417,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-03T16:15:40.245Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-03T16:15:40.245Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  }
+}

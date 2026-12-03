@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Pi · 从修复请求到工具结果回填",
+    "locale": "zh-CN",
+    "output": ".archify/sequence-pi-20261204-001116/pi-task.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/earendil-works/pi.git",
+      "revision": "867444aa64f64a5dd69efe74a620530fa5fd37ea"
+    }
+  },
+  "participants": [
+    {
+      "id": "session",
+      "type": "frontend",
+      "label": "运行会话",
+      "sublabel": "print / AgentSession",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/modes/print-mode.ts",
+          "line": 130,
+          "end_line": 145
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 1980,
+          "end_line": 2007
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 1237,
+          "end_line": 1259
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "Agent 循环",
+      "sublabel": "请求与轮次",
+      "sources": [
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 250,
+          "end_line": 302
+        },
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 397,
+          "end_line": 417
+        },
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 295,
+          "end_line": 324
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "模型",
+      "sublabel": "经适配器流式返回",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/core/sdk.ts",
+          "line": 403,
+          "end_line": 439
+        },
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 397,
+          "end_line": 417
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "type": "backend",
+      "label": "工具实现",
+      "sublabel": "校验和扩展钩子",
+      "sources": [
+        {
+          "path": "packages/agent/src/agent-loop.ts",
+          "line": 723,
+          "end_line": 766
+        },
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 739,
+          "end_line": 767
+        },
+        {
+          "path": "packages/coding-agent/src/core/tools/edit.ts",
+          "line": 147,
+          "end_line": 202
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "type": "database",
+      "label": "会话树",
+      "sublabel": "SessionManager",
+      "sources": [
+        {
+          "path": "packages/coding-agent/src/core/agent-session.ts",
+          "line": 1237,
+          "end_line": 1259
+        },
+        {
+          "path": "packages/coding-agent/src/core/session-manager.ts",
+          "line": 1194,
+          "end_line": 1235
+        },
+        {
+          "path": "packages/coding-agent/src/core/session-manager.ts",
+          "line": 469,
+          "end_line": 514
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 244,
+      "label": "输入与请求"
+    },
+    {
+      "from": 254,
+      "to": 497,
+      "label": "工具回合"
+    },
+    {
+      "from": 507,
+      "to": 642,
+      "label": "继续与收尾"
+    }
+  ],
+  "messages": [
+    {
+      "id": "start",
+      "from": "session",
+      "to": "loop",
+      "label": "提交修复任务",
+      "variant": "emphasis",
+      "y": 172
+    },
+    {
+      "id": "request",
+      "from": "loop",
+      "to": "model",
+      "label": "发送活动消息",
+      "variant": "default",
+      "y": 209
+    },
+    {
+      "id": "response",
+      "from": "model",
+      "to": "loop",
+      "label": "返回工具意图",
+      "variant": "return",
+      "y": 274
+    },
+    {
+      "id": "complete",
+      "from": "loop",
+      "to": "session",
+      "label": "消息完成事件",
+      "variant": "return",
+      "y": 309
+    },
+    {
+      "id": "save",
+      "from": "session",
+      "to": "tree",
+      "label": "记下模型提议",
+      "variant": "default",
+      "y": 344
+    },
+    {
+      "id": "invoke",
+      "from": "loop",
+      "to": "tool",
+      "label": "校验并执行",
+      "variant": "security",
+      "y": 379
+    },
+    {
+      "id": "result",
+      "from": "tool",
+      "to": "loop",
+      "label": "返回工具结果",
+      "variant": "return",
+      "y": 414
+    },
+    {
+      "id": "notice",
+      "from": "loop",
+      "to": "session",
+      "label": "结果消息事件",
+      "variant": "return",
+      "y": 449
+    },
+    {
+      "id": "persist",
+      "from": "session",
+      "to": "tree",
+      "label": "追加结果条目",
+      "variant": "default",
+      "y": 480
+    },
+    {
+      "id": "repeat",
+      "from": "loop",
+      "to": "model",
+      "label": "带结果再请求",
+      "variant": "emphasis",
+      "y": 532
+    },
+    {
+      "id": "finish",
+      "from": "model",
+      "to": "loop",
+      "label": "最终文本",
+      "variant": "return",
+      "y": 568
+    },
+    {
+      "id": "end",
+      "from": "loop",
+      "to": "session",
+      "label": "队列空时结束",
+      "variant": "return",
+      "y": 610
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "同一个工程任务",
+      "items": [
+        "模型可以先读 chunking.py，随后提出 edit、bash 跑测试。图中工具回合可重复。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "结果与持久化",
+      "items": [
+        "结果携带调用 ID。AgentSession 消费消息完成事件，由 SessionManager 管理 JSONL 记录。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "证据范围",
+      "items": [
+        "按 v1.8.0 源码重建。单独的缺失结果实验只执行了请求适配函数。"
+      ]
+    }
+  ]
+}
